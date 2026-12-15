@@ -1,0 +1,29 @@
+@media(prefers-reduced-motion:no-preference){
+.figure img{transform-origin:center;animation:sway 6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+}
+.work{text-align:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:46px}
+button:focus-visible{outline:3px solid #ba191d;outline-offset:4px}
+.actions{display:flex;align-items:center;justify-content:center;gap:1.6em;margin:1em 0}
+.actions span{font:clamp(20px,2vw,34px) Caveat}
+.actions button{font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+.actions button:hover{color:#b41920}
+.board{position:relative;aspect-ratio:2.1;isolation:isolate;margin:0 -4%}
+.print{width:26%;position:absolute;transform:rotate(var(--angle));padding:1% 1% 0;background:#fffdf5;box-shadow:0 2px 5px #25170733,0 9px 20px #25170729;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .22s,box-shadow .22s;font:clamp(19px,2.6vw,43px)/1.45 Caveat}
+.print::before{content:'';display:block;aspect-ratio:1;background:url(prints.jpg) var(--corner)/200% 200%}
+.print span{display:block;padding:.12em 0 .28em}
+.print:hover,.print:focus-visible,.print.moving{transform:rotate(0deg) translateY(-5px);box-shadow:0 13px 24px #25170742;z-index:99!important}
+.print.moving{cursor:grabbing;transition:none}
+dialog{width:min(92%,480px);border:0;background:#f8f5eb;color:#171717;padding:32px;transform:rotate(-1deg)}
+dialog::backdrop{background:#171717ad}
+dialog h3{margin:1em 0 .5em;font-size:clamp(26px,4vw,42px)}
+dialog button{position:absolute;right:10px;top:6px;width:46px}
+dialog svg{width:26px;margin:auto}
+dialog a{margin-top:1em;font-weight:bold}
+@media(max-width:760px){.board{margin:0;aspect-ratio:.72}.print{width:44%;padding:1.6% 1.6% 0;font-size:clamp(17px,5.3vw,28px)}.actions{gap:.6em;flex-wrap:wrap}.actions button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.print{transition:none}}
+.resume{display:flex;flex-wrap:wrap;column-gap:1.25em;margin-top:.6em;font-weight:bold;color:#771d25}
+.resume a{min-height:46px}
+.print.wellbeing::before{background:url(wellbeing.jpg) center/cover}
+.figure{mix-blend-mode:multiply}
