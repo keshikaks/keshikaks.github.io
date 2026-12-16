@@ -36,7 +36,7 @@
                 'C',
                 'C++',
                 'Java',
-                'Python (fundamentals)'
+                'Python'
             ]
         },
         devtools: {
@@ -69,6 +69,120 @@
 
     let activeKey = 'frontend';
     let powered = true;
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let lastSoundTime = 0;
+
+    function getAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) {
+            audioCtx = new Ctx();
+        }
+        return audioCtx;
+    }
+
+    function getNoiseBuffer(ctx) {
+        if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+            return noiseBuffer;
+        }
+        const length = Math.max(1, Math.floor(ctx.sampleRate * 0.06));
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        noiseBuffer = buffer;
+        return noiseBuffer;
+    }
+
+    function scheduleSwitchSound(ctx, isPower) {
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.2, now);
+        master.connect(ctx.destination);
+
+        // 1. Crisp filtered noise burst (plastic tactile snap)
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer(ctx);
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(isPower ? 1250 : 2550, now);
+        bp.Q.setValueAtTime(isPower ? 1.35 : 1.85, now);
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.001, now);
+        noiseGain.gain.linearRampToValueAtTime(isPower ? 0.85 : 0.95, now + 0.002);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + (isPower ? 0.036 : 0.022));
+
+        noise.connect(bp);
+        bp.connect(noiseGain);
+        noiseGain.connect(master);
+        noise.start(now);
+        noise.stop(now + 0.045);
+
+        // 2. Mechanical body impact thump (deeper for power rocker switch)
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isPower ? 140 : 210, now);
+        osc.frequency.exponentialRampToValueAtTime(isPower ? 46 : 78, now + (isPower ? 0.045 : 0.026));
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(isPower ? 620 : 950, now);
+
+        const oscGain = ctx.createGain();
+        oscGain.gain.setValueAtTime(0.001, now);
+        oscGain.gain.linearRampToValueAtTime(isPower ? 0.9 : 0.6, now + 0.002);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + (isPower ? 0.05 : 0.03));
+
+        osc.connect(lp);
+        lp.connect(oscGain);
+        oscGain.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.055);
+
+        // 3. Subtle tactile micro-snap for vintage mechanical keycap feel
+        if (!isPower) {
+            const tick = ctx.createBufferSource();
+            tick.buffer = getNoiseBuffer(ctx);
+
+            const hp = ctx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(3400, now + 0.012);
+
+            const tickGain = ctx.createGain();
+            tickGain.gain.setValueAtTime(0.001, now + 0.012);
+            tickGain.gain.linearRampToValueAtTime(0.32, now + 0.014);
+            tickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
+
+            tick.connect(hp);
+            hp.connect(tickGain);
+            tickGain.connect(master);
+            tick.start(now + 0.012);
+            tick.stop(now + 0.032);
+        }
+    }
+
+    function playSound(kind) {
+        const nowMs = performance.now();
+        if (nowMs - lastSoundTime < 35) return;
+        lastSoundTime = nowMs;
+
+        try {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const isPower = kind === 'power';
+            if (ctx.state === 'suspended') {
+                ctx.resume().then(() => scheduleSwitchSound(ctx, isPower)).catch(() => {});
+            } else {
+                scheduleSwitchSound(ctx, isPower);
+            }
+        } catch {
+            // Ignore audio playback errors in restricted environments
+        }
+    }
 
     function renderCategory(keyId, animate) {
         const data = categories[keyId];
@@ -125,6 +239,7 @@
 
     keys.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
+            playSound('key');
             selectKey(btn.dataset.skKey);
         });
 
@@ -143,6 +258,7 @@
     });
 
     powerBtn.addEventListener('click', () => {
+        playSound('power');
         setPower(!powered);
     });
 
