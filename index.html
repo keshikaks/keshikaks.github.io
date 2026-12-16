@@ -642,7 +642,9 @@ html { scroll-padding-top: 86px }
 </style>
 
 <link rel="stylesheet" href="prints.css">
+<link rel="stylesheet" href="skills.css">
 <script defer src="prints.js"></script>
+<script defer src="skills.js"></script>
 
 </head>
 
@@ -839,41 +841,184 @@ I build full-stack applications, experiment with new technologies and enjoy turn
     <!-- SELECTED WORK -->
 
     <section id="skills" class="wrap expertise">
-        <div class="inventory">
-
-            <div>
-
-                <h3>SKILLS</h3>
-
-                <h4>Frontend</h4>
-                <p>
-                    HTML, CSS, JavaScript, TypeScript,
-                    React, Next.js, Tailwind CSS
-                </p>
-
-                <h4>Backend</h4>
-                <p>Node.js, Spring Boot, Flask</p>
-
-                <h4>Database &amp; ORM</h4>
-                <p>PostgreSQL, Prisma</p>
-
-                <h4>Programming Languages</h4>
-                <p>C, C++, Java, Python (fundamentals)</p>
-
+        <div class="sk-stage" data-sk-root>
+            <div class="sk-head">
+                <h2 class="sk-title">SKILLS<br>&amp; TOOLS</h2>
+                <div class="sk-hint-row">
+                    <span class="sk-hint">pick a key</span>
+                    <svg class="sk-arrow" viewBox="0 0 38 34" aria-hidden="true">
+                        <path d="M4 5C18 4 28 11 26 28M19 22L26 29L33 21"/>
+                    </svg>
+                </div>
             </div>
 
-            <div>
-
-                <h3>TOOLS</h3>
-
-                <h4>Development</h4>
-                <p>Git, GitHub, VS Code, Google Antigravity, Docker</p>
-
-                <h4>Design &amp; 3D</h4>
-                <p>Figma, Canva, Blender</p>
-
+            <div class="sk-keys" role="group" aria-label="Skill categories">
+                <button type="button" class="sk-key is-active" data-sk-key="frontend" aria-pressed="true"><span class="sk-key-top">FRONTEND</span></button>
+                <button type="button" class="sk-key" data-sk-key="backend" aria-pressed="false"><span class="sk-key-top">BACKEND</span></button>
+                <button type="button" class="sk-key" data-sk-key="database" aria-pressed="false"><span class="sk-key-top">DATABASE &amp; ORM</span></button>
+                <button type="button" class="sk-key" data-sk-key="languages" aria-pressed="false"><span class="sk-key-top">LANGUAGES</span></button>
+                <button type="button" class="sk-key" data-sk-key="devtools" aria-pressed="false"><span class="sk-key-top">DEV TOOLS</span></button>
+                <button type="button" class="sk-key" data-sk-key="design" aria-pressed="false"><span class="sk-key-top">DESIGN &amp; 3D</span></button>
             </div>
 
+            <div class="sk-crt">
+                <svg class="sk-crt-art" viewBox="0 0 640 520" aria-hidden="true">
+                    <defs>
+                        <pattern id="sk-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                            <line x1="0" y1="0" x2="0" y2="7" stroke="#171717" stroke-width=".6" stroke-opacity=".075"/>
+                        </pattern>
+                        <pattern id="sk-cross" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#171717" stroke-width=".65" stroke-opacity=".09"/>
+                        </pattern>
+                        <linearGradient id="sk-case-front" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f4efe3"/>
+                            <stop offset="100%" stop-color="#e3dac5"/>
+                        </linearGradient>
+                        <linearGradient id="sk-case-side" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#dad0ba"/>
+                            <stop offset="100%" stop-color="#c3b89f"/>
+                        </linearGradient>
+                        <linearGradient id="sk-glass" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#191817"/>
+                            <stop offset="100%" stop-color="#11100f"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Torn maroon paper backing -->
+                    <path fill="#8b1b24" d="M38 22L92 16L134 21L188 14L244 19L308 13L370 18L426 12L488 18L534 26L566 44L578 88L594 128L588 186L594 246L586 304L594 348L588 408L592 454L578 486L534 504L470 496L416 502L360 492L290 484L214 488L140 480L72 486L24 476L16 424L22 366L30 318L22 252L28 186L20 120L28 60Z"/>
+                    <path fill="none" stroke="#171717" stroke-width="1.2" stroke-opacity=".35" d="M38 22L92 16L134 21L188 14L244 19L308 13L370 18L426 12L488 18L534 26L566 44L578 88L594 128L588 186L594 246L586 304L594 348L588 408L592 454L578 486L534 504L470 496L416 502L360 492L290 484L214 488L140 480L72 486L24 476L16 424L22 366L30 318L22 252L28 186L20 120L28 60Z"/>
+
+                    <!-- CRT rear neck taper -->
+                    <path fill="#c4b9a0" stroke="#171717" stroke-width="1.8" stroke-linejoin="round" d="M558 92L582 108L582 272L558 292Z"/>
+                    <path fill="url(#sk-cross)" d="M558 92L582 108L582 272L558 292Z"/>
+
+                    <!-- Desktop CPU base -->
+                    <polygon fill="#dfd6c0" stroke="#171717" stroke-width="1.8" stroke-linejoin="round" points="36,370 92,344 576,344 504,370"/>
+                    <polygon fill="url(#sk-case-side)" stroke="#171717" stroke-width="1.8" stroke-linejoin="round" points="504,370 576,344 576,446 504,472"/>
+                    <polygon fill="url(#sk-cross)" points="504,370 576,344 576,446 504,472"/>
+
+                    <!-- CPU front panel -->
+                    <rect x="36" y="370" width="468" height="102" rx="3" fill="url(#sk-case-front)" stroke="#171717" stroke-width="2"/>
+                    <rect x="36" y="370" width="468" height="102" rx="3" fill="url(#sk-hatch)"/>
+                    <line x1="39" y1="373" x2="501" y2="373" stroke="#fffaf0" stroke-width="1.4" opacity=".8"/>
+
+                    <!-- Monitor neck shadow on CPU -->
+                    <polygon fill="#171717" opacity=".16" points="86,352 488,352 496,368 78,368"/>
+                    <rect x="86" y="352" width="402" height="18" fill="#c7bca4" stroke="#171717" stroke-width="1.6"/>
+                    <rect x="86" y="352" width="402" height="18" fill="url(#sk-cross)"/>
+
+                    <!-- CPU left vent slots -->
+                    <g stroke="#171717" stroke-width="2" stroke-linecap="round">
+                        <line x1="58" y1="396" x2="58" y2="446"/>
+                        <line x1="66" y1="396" x2="66" y2="446"/>
+                        <line x1="74" y1="396" x2="74" y2="446"/>
+                        <line x1="82" y1="396" x2="82" y2="446"/>
+                        <line x1="90" y1="396" x2="90" y2="446"/>
+                        <line x1="98" y1="396" x2="98" y2="446"/>
+                        <line x1="106" y1="396" x2="106" y2="446"/>
+                        <line x1="114" y1="396" x2="114" y2="446"/>
+                        <line x1="122" y1="396" x2="122" y2="446"/>
+                        <line x1="130" y1="396" x2="130" y2="446"/>
+                        <line x1="138" y1="396" x2="138" y2="446"/>
+                    </g>
+
+                    <!-- Subtle badge line -->
+                    <rect x="166" y="396" width="44" height="12" rx="1.5" fill="#d9cfb8" stroke="#171717" stroke-width="1.2"/>
+                    <line x1="173" y1="402" x2="203" y2="402" stroke="#771d25" stroke-width="2"/>
+
+                    <!-- Floppy drive bay -->
+                    <rect x="236" y="394" width="166" height="44" rx="2" fill="#d5cbb4" stroke="#171717" stroke-width="1.8"/>
+                    <rect x="242" y="400" width="154" height="32" rx="1.5" fill="#e8dfcc" stroke="#171717" stroke-width="1.3"/>
+                    <rect x="252" y="411" width="118" height="9" rx="1" fill="#771d25" stroke="#171717" stroke-width="1.4"/>
+                    <line x1="256" y1="415.5" x2="366" y2="415.5" stroke="#171717" stroke-width="2.4"/>
+                    <rect x="330" y="423" width="22" height="6" rx="1" fill="#771d25" stroke="#171717" stroke-width="1.2"/>
+
+                    <!-- Power switch bezel & indicator LED -->
+                    <circle class="sk-crt-led" cx="449" cy="383" r="3.4" stroke="#171717" stroke-width="1.2"/>
+                    <rect x="428" y="392" width="42" height="50" rx="2.5" fill="#d4cab3" stroke="#171717" stroke-width="1.7"/>
+                    <rect x="435" y="398" width="28" height="38" rx="1.5" fill="#4f1016" stroke="#171717" stroke-width="1.4"/>
+                    <g class="sk-switch-on">
+                        <rect x="437" y="400" width="24" height="34" rx="1" fill="#771d25" stroke="#171717" stroke-width="1.2"/>
+                        <line x1="449" y1="405" x2="449" y2="411" stroke="#f2f0eb" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="449" cy="426" r="3" fill="none" stroke="#f2f0eb" stroke-width="1.5" opacity=".75"/>
+                        <line x1="437" y1="417" x2="461" y2="417" stroke="#171717" stroke-width="1.2" opacity=".55"/>
+                    </g>
+                    <g class="sk-switch-off">
+                        <rect x="437" y="400" width="24" height="34" rx="1" fill="#5e151c" stroke="#171717" stroke-width="1.2"/>
+                        <line x1="449" y1="405" x2="449" y2="411" stroke="#f2f0eb" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+                        <circle cx="449" cy="426" r="3" fill="none" stroke="#f2f0eb" stroke-width="1.7"/>
+                        <line x1="437" y1="417" x2="461" y2="417" stroke="#171717" stroke-width="1.2" opacity=".55"/>
+                    </g>
+
+                    <!-- CRT Monitor 3D right side -->
+                    <path fill="url(#sk-case-side)" stroke="#171717" stroke-width="2" stroke-linejoin="round" d="M488 26L552 42Q564 46 564 60L564 316Q564 328 552 332L488 352Z"/>
+                    <path fill="url(#sk-cross)" d="M488 26L552 42Q564 46 564 60L564 316Q564 328 552 332L488 352Z"/>
+                    <!-- Right side cooling vents -->
+                    <g stroke="#171717" stroke-width="1.9" stroke-linecap="round">
+                        <line x1="510" y1="156" x2="548" y2="152"/>
+                        <line x1="510" y1="166" x2="548" y2="162"/>
+                        <line x1="510" y1="176" x2="548" y2="172"/>
+                        <line x1="510" y1="186" x2="548" y2="182"/>
+                        <line x1="510" y1="196" x2="548" y2="192"/>
+                        <line x1="510" y1="206" x2="548" y2="202"/>
+                        <line x1="510" y1="216" x2="548" y2="212"/>
+                        <line x1="510" y1="226" x2="548" y2="222"/>
+                        <line x1="510" y1="236" x2="548" y2="232"/>
+                        <line x1="510" y1="246" x2="548" y2="242"/>
+                        <line x1="510" y1="256" x2="548" y2="252"/>
+                        <line x1="510" y1="266" x2="548" y2="262"/>
+                    </g>
+
+                    <!-- CRT Monitor front shell -->
+                    <rect x="44" y="26" width="452" height="326" rx="18" fill="url(#sk-case-front)" stroke="#171717" stroke-width="2.1"/>
+                    <rect x="44" y="26" width="452" height="326" rx="18" fill="url(#sk-hatch)"/>
+                    <rect x="47" y="29" width="446" height="320" rx="15" fill="none" stroke="#fffaf0" stroke-width="1.3" opacity=".75"/>
+
+                    <!-- Recessed CRT bezel planes -->
+                    <rect x="64" y="46" width="412" height="278" rx="12" fill="#cfc5ae" stroke="#171717" stroke-width="1.8"/>
+                    <polygon fill="#bfb398" points="66,48 474,48 460,62 80,62"/>
+                    <polygon fill="#dfd6c2" points="66,48 80,62 80,306 66,322"/>
+                    <polygon fill="#c4b89f" points="474,48 474,322 460,306 460,62"/>
+                    <polygon fill="#efe8d7" points="80,306 460,306 474,322 66,322"/>
+
+                    <!-- CRT dark glass screen -->
+                    <path fill="url(#sk-glass)" stroke="#171717" stroke-width="2.2" d="M80 66Q270 57 460 66Q466 184 460 302Q270 311 80 302Q74 184 80 66Z"/>
+                    <path fill="none" stroke="#f2f0eb" stroke-width="1" stroke-opacity=".06" d="M84 71Q270 62 456 71"/>
+
+                    <!-- Mouse cord -->
+                    <path fill="none" stroke="#171717" stroke-width="7.5" stroke-linecap="round" d="M558 400C612 406 626 452 572 480C524 504 428 504 338 494C294 489 270 492 246 499"/>
+                    <path fill="none" stroke="#8f242e" stroke-width="4.5" stroke-linecap="round" d="M558 400C612 406 626 452 572 480C524 504 428 504 338 494C294 489 270 492 246 499"/>
+
+                    <!-- Vintage mouse -->
+                    <g transform="translate(422 426)">
+                        <path fill="#171717" opacity=".2" d="M12 66C18 76 122 82 154 66L158 58L12 58Z"/>
+                        <path fill="#d3c9b2" stroke="#171717" stroke-width="1.8" stroke-linejoin="round" d="M6 42L14 60C44 72 118 72 148 56L156 36Z"/>
+                        <path fill="#efe8d6" stroke="#171717" stroke-width="1.9" stroke-linejoin="round" d="M10 38C24 14 78 4 128 10C146 12 156 22 156 34C138 56 54 62 10 38Z"/>
+                        <path fill="url(#sk-hatch)" d="M10 38C24 14 78 4 128 10C146 12 156 22 156 34C138 56 54 62 10 38Z"/>
+                        <!-- Maroon left mouse button -->
+                        <path fill="#771d25" stroke="#171717" stroke-width="1.6" stroke-linejoin="round" d="M34 22C50 14 74 10 92 10L78 34C58 34 40 30 34 22Z"/>
+                        <!-- Cream right mouse button -->
+                        <path fill="#f5efe2" stroke="#171717" stroke-width="1.6" stroke-linejoin="round" d="M96 10C114 10 130 14 138 20L124 38C106 37 92 36 82 34Z"/>
+                    </g>
+                </svg>
+
+                <div class="sk-screen">
+                    <div class="sk-screen-body" aria-live="polite">
+                        <h3 class="sk-screen-head">01 / FRONTEND</h3>
+                        <ul class="sk-screen-list">
+                            <li>HTML</li>
+                            <li>CSS</li>
+                            <li>JavaScript</li>
+                            <li>TypeScript</li>
+                            <li>React</li>
+                            <li>Next.js</li>
+                            <li>Tailwind CSS<span class="sk-cursor" aria-hidden="true"></span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button type="button" class="sk-power" aria-pressed="true" aria-label="Turn monitor off"></button>
+            </div>
         </div>
         <section class="practice" aria-label="LeetCode activity">
           <div class="practice-head"><h3>LEETCODE</h3><a href="https://leetcode.com/u/xOHbO8GQOO/">View profile</a></div>
