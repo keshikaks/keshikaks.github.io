@@ -1,5 +1,5 @@
 const work=document.querySelector('.work')
-work.insertAdjacentHTML('beforeend','<div class="actions"><span id="hint">Drag to move, tap to open</span><button>Reset layout</button></div><div class="board"></div><dialog aria-labelledby="project-title"><button aria-label="Close project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5L19 19M19 5L5 19"/></svg></button><div class="story"><div><small></small><h3 id="project-title"></h3><p></p><h4>Technology</h4><p></p></div><dl></dl></div><a>View Repository</a></dialog>')
+work.insertAdjacentHTML('beforeend','<div class="actions"><span id="hint">Drag to move, tap to open</span><button>Reset layout</button></div><div class="board"></div><dialog aria-labelledby="project-title"><button aria-label="Close project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5L19 19M19 5L5 19"/></svg></button><div class="story"><div><small></small><h3 id="project-title"></h3><p></p><h4>Technology</h4><p></p></div><dl></dl></div><div class="dialog-links"><a class="repo-link" target="_blank" rel="noopener noreferrer">View Repository ↗</a><a class="demo-link" target="_blank" rel="noopener noreferrer" hidden>Live Demo ↗</a></div></dialog>')
 const board=work.querySelector('.board'), modal=work.querySelector('dialog'), narrow=matchMedia('(max-width:760px)')
 const touchLayout=matchMedia('(max-width:760px),(pointer:coarse)')
 function updateHint(){work.querySelector('#hint').textContent=touchLayout.matches?'Tap photo, drag caption':'Drag to move, tap to open'}
@@ -16,6 +16,12 @@ const studies=[
  ['Mental wellbeing','Java, Spring Boot, Thymeleaf, Docker','Finding reliable resources can be difficult when information is scattered across sites.','I contributed to a college project that brings learning materials and support resources together.','Server-rendered pages, curated references and a Docker deployment on Render.','Connecting Spring Boot to Thymeleaf taught me how server-side data shapes the page people read.'],
  ['Language design · In progress','Rust','How could a digital forensics task be expressed in a small, readable language?','I’m exploring that question by building a language in Rust, starting with its lexer.','Source tokenisation and a language design for forensic analysis.','Turning source text into tokens taught me why clear error locations matter before parsing begins.']
 ]
+
+const demos={
+ 'WeatherGPT':'https://weathergpt-fh7e.onrender.com/',
+ 'Open Circle':'https://open-circle-cc2v.onrender.com/'
+}
+const repoLink=modal.querySelector('.repo-link'), demoLink=modal.querySelector('.demo-link')
 
 const layout=()=>{Array.from(board.children).forEach((el,i)=>{
  const [x,y]= (narrow.matches?[[5,5],[51,10],[4,51],[51,55]]:[[3,16],[25,6],[48,22],[71,9]])[i]
@@ -81,7 +87,15 @@ work.querySelectorAll('details').forEach((item,i)=>{
   detail.textContent=notes[j]
   list.append(term,detail)
  })
- modal.querySelector('a').href=item.querySelector('a').href
+ repoLink.href=item.querySelector('a').href
+ const demoUrl=demos[title]
+ if(demoUrl){
+  demoLink.href=demoUrl
+  demoLink.hidden=false
+ }else{
+  demoLink.removeAttribute('href')
+  demoLink.hidden=true
+ }
  modal.showModal()
  modal.scrollTop=0
  }
