@@ -40,7 +40,7 @@ dialog a{margin-top:1em;font-weight:bold}
  .figure img{width:124%;left:-12%;top:-46%;clip-path:inset(21% 5% 17%)}
  .bio article{padding-top:1vw}
  .identity{font-size:clamp(16px,4.45vw,23px);line-height:1.28;text-wrap:balance}
- .bio article p:nth-of-type(3){clear:both;padding-top:6px}
+ .bio article p:nth-of-type(2){clear:both;padding-top:8px}
  .bio article,.bio aside{line-height:1.46}
  .bio aside{margin-top:24px;gap:5%;grid-template-columns:1.1fr 1fr}
  .bio aside p{margin-top:.55em}
@@ -65,18 +65,22 @@ dialog a{margin-top:1em;font-weight:bold}
  .bio .figure{width:100%;margin:0;aspect-ratio:1}
  .bio .figure img{width:120%;left:-10%;top:-43%;clip-path:inset(21% 5% 17%)}
  .bio article{max-width:54ch}
+ .bio article h3{margin:1.25em 0 .4em;font-size:clamp(20px,1.8vw,28px)}
+ .bio article p{line-height:1.58}
 }
-.bio article p{line-height:1.55}
-.expertise,.history,.journal{margin-block:clamp(56px,8vw,130px)}
-.inventory{display:grid;grid-template-columns:2fr 1fr;gap:6%}
-.inventory>div{display:grid;grid-template-columns:1fr 1fr;gap:8px 6%;align-content:start}
-.inventory>div+div{display:flex;flex-direction:column}
+.bio article p{line-height:1.58}
+.expertise{margin:clamp(28px,3.5vw,52px) 0 clamp(56px,8vw,130px)}
+.history,.journal{margin-block:clamp(56px,8vw,130px)}
+.inventory{display:grid;grid-template-columns:1.55fr 1fr;gap:6%}
+.inventory>div{display:grid;grid-template-columns:1fr 1fr;gap:1.5em 6%;align-content:start}
+.inventory>div+div{display:flex;flex-direction:column;gap:1.5em}
 .inventory h3{grid-column:1/-1;padding-bottom:.45em;border-bottom:2px solid;margin:0}
 .inventory h4,.entry span,dialog :is(small,h4,dt){color:#771d25;letter-spacing:.07em;text-transform:uppercase;font-size:clamp(13px,1vw,16px);font-weight:700}
-.inventory h4{margin:1em 0 0}
-.inventory p{line-height:1.5;margin:0}
-.inventory>div:first-child p:nth-of-type(-n+2){grid-row:3}
-.inventory>div:first-child p:nth-of-type(n+3){grid-row:5}
+.inventory h4{margin:0}
+.skill-list{list-style:none;margin:.85em 0 0;padding:0;display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-start}
+.skill-list li{display:flex;flex-direction:column;align-items:center;gap:6px;width:70px;text-align:center}
+.skill-list svg{width:28px;height:28px;flex-shrink:0;fill:none;stroke:#171717;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.skill-list span{font-size:clamp(12px,.88vw,14px);line-height:1.25;overflow-wrap:break-word}
 .practice{margin-top:4em;border-block:2px solid;padding:2em 0}
 .practice-head,.legend{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .practice h3{margin:0}
@@ -117,8 +121,10 @@ dialog button:hover{color:#771d25}
 @media(max-width:1050px){dialog{width:90vw}}
 @media(max-width:760px){
  .inventory,.inventory>div:first-child,.journal,.entry,dialog .story{display:block}
- .inventory>div+div{display:block;margin-top:2em}
- .inventory h4{margin-bottom:.4em}
+ .inventory>div+div{display:block;margin-top:2.2em}
+ .skill-group{margin-top:1.35em}
+ .skill-list{gap:14px 16px}
+ .skill-list li{width:66px}
  .practice{margin-top:2.5em;padding:1em 0}
  #scores{justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
  .legend{font-size:13px}
