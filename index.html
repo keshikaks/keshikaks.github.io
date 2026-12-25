@@ -744,8 +744,14 @@ html { scroll-padding-top: 86px }
 
 <link rel="stylesheet" href="prints.css">
 <link rel="stylesheet" href="skills.css">
+<link rel="stylesheet" href="motion.css">
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="vendor/ScrollTrigger.min.js"></script>
+<script defer src="vendor/Flip.min.js"></script>
+<script defer src="vendor/lenis.min.js"></script>
 <script defer src="prints.js"></script>
 <script defer src="skills.js"></script>
+<script defer src="motion.js"></script>
 
 </head>
 
@@ -799,7 +805,14 @@ html { scroll-padding-top: 86px }
 
     <svg viewBox="0 0 1120 300" aria-hidden="true">
 
-        <text x="3"
+        <defs>
+            <clipPath id="hero-word-clip">
+                <rect x="-30" y="34" width="1180" height="140"/>
+            </clipPath>
+        </defs>
+
+        <text class="hero-top-l"
+              x="3"
               y="31"
               font-size="26"
               textLength="345"
@@ -807,26 +820,30 @@ html { scroll-padding-top: 86px }
             DEVELOPER &amp; CREATOR
         </text>
 
-        <text x="1110"
+        <text class="hero-top-r"
+              x="1110"
               y="31"
               font-size="26"
               text-anchor="end">
             2026
         </text>
 
-        <g font-size="150">
-            <text x="-8"
+        <g font-size="150" clip-path="url(#hero-word-clip)">
+            <text class="hero-portf"
+                  x="-8"
                   y="155"
                   textLength="625"
                   lengthAdjust="spacingAndGlyphs">PORTF</text>
 
-            <text x="808"
+            <text class="hero-lio"
+                  x="808"
                   y="155"
                   textLength="308"
                   lengthAdjust="spacingAndGlyphs">LIO</text>
         </g>
 
-        <image href="face.webp"
+        <image class="hero-face"
+               href="face.webp"
                x="607"
                y="-11"
                width="220"
@@ -837,14 +854,16 @@ html { scroll-padding-top: 86px }
            stroke-width="2.8"
            stroke-linecap="round">
 
-            <path d="M767 246Q715 251 719 197M710 213L719 196 728 210"/>
+            <path class="hero-arrow" d="M767 246Q715 251 719 197M710 213L719 196 728 210"/>
 
         </g>
 
-        <text x="778"
-              y="260"
-              style="font:40px Caveat;letter-spacing:0"
-              transform="rotate(5 778 260)">that's me!</text>
+        <g transform="rotate(5 778 260)">
+            <text class="hero-note"
+                  x="778"
+                  y="260"
+                  style="font:40px Caveat;letter-spacing:0">that's me!</text>
+        </g>
 
     </svg>
 
@@ -881,7 +900,7 @@ html { scroll-padding-top: 86px }
 
             <span class="bio-hey">Hey there, I'm</span>
 
-            <h2>KESHIKA.</h2>
+            <h2><span class="anim-mask"><span class="anim-mask-in">KESHIKA.</span></span></h2>
 
             <p class="identity">
                 Developer by logic. Creative by instinct.
@@ -1108,6 +1127,7 @@ I build full-stack applications, experiment with new technologies and enjoy turn
                 </svg>
 
                 <div class="sk-screen">
+                    <span class="sk-scanline" aria-hidden="true"></span>
                     <div class="sk-screen-body" aria-live="polite">
                         <h3 class="sk-screen-head">01 / FRONTEND</h3>
                         <ul class="sk-screen-list">
@@ -1236,7 +1256,7 @@ I build full-stack applications, experiment with new technologies and enjoy turn
 
 <footer id="contact" class="wrap">
 
-    <h2>LET'S MAKE SOMETHING.</h2>
+    <h2><span class="anim-word"><span class="anim-word-in">LET'S</span></span> <span class="anim-word"><span class="anim-word-in">MAKE</span></span> <span class="anim-word"><span class="anim-word-in">SOMETHING.</span></span></h2>
 
     <p class="contact-sub">
         Have an idea? Let's turn it into something real.
@@ -1289,237 +1309,5 @@ I build full-stack applications, experiment with new technologies and enjoy turn
 
 </footer>
 
-<!-- TORN PAPER SCROLL ANIMATION -->
-
-<script>
-const q = s => document.querySelector(s);
-
-const stage = q('.band-stage');
-const band = q('.band');
-
-const edge = b => Array.from({ length: 501 }, (_, i) => {
-
-    let x = b ? 500 - i : i;
-
-    return x / 5 + '% ' + (
-        (b ? 95 : 6)
-        + 3 * Math.sin(x * .026 + b)
-        + 1.2 * Math.sin(x * .098)
-        + Math.sin(x * .22)
-        + Math.sin(x * x * 19) * .38
-    ) + '%';
-
-}).join(',');
-
-band.style.setProperty(
-    '--tear',
-    'polygon(' + edge(0) + ',' + edge(1) + ')'
-);
-
-const rip = Array.from({ length: 161 }, (_, i) => {
-
-    const x = i / 1.6;
-
-    const y =
-        50
-        + 3.6 * Math.sin(x * .045 + .7)
-        + 2.2 * Math.cos(x * .11)
-        + 1.5 * Math.sin(x * .37 + 1.4)
-        + Math.sin(x * .83)
-        + .85 * Math.sin(x * 2.1 + x * x * .13);
-
-    return [
-        x.toFixed(2) + '%',
-        y.toFixed(2)
-    ];
-
-});
-
-band.style.setProperty(
-    '--rip-t',
-    'polygon(0% 0%,100% 0%,' +
-    rip.slice().reverse().map(([x, y]) =>
-        x + ' ' + (+y + .4).toFixed(2) + '%'
-    ).join(',') + ')'
-);
-
-band.style.setProperty(
-    '--rip-b',
-    'polygon(' +
-    rip.map(([x, y]) =>
-        x + ' ' + (+y - .4).toFixed(2) + '%'
-    ).join(',') + ',100% 100%,0% 100%)'
-);
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-
-const clamp = (v, a = 0, b = 1) =>
-    Math.min(b, Math.max(a, v));
-
-const smooth = t => t * t * (3 - 2 * t);
-
-const pop = u => {
-    const c1 = 1.35;
-    const c3 = c1 + 1;
-
-    return 1
-        + c3 * Math.pow(u - 1, 3)
-        + c1 * Math.pow(u - 1, 2);
-};
-
-const easeOut = u => 1 - Math.pow(1 - u, 3);
-
-let raf = 0;
-
-const sync = () => {
-
-    raf = 0;
-
-    if (motion.matches) {
-
-        band.style.setProperty('--tear-p', 1);
-        band.style.setProperty('--shade', 0);
-        band.style.setProperty('--name-o', 1);
-        band.style.setProperty('--name-s', 1);
-        band.style.setProperty('--img-o', 1);
-        band.style.setProperty('--img-s', 1);
-        band.style.setProperty('--img-y', '0px');
-        band.style.setProperty('--lift', '0%');
-
-        return;
-    }
-
-    const r = band.getBoundingClientRect();
-    const sr = stage.getBoundingClientRect();
-
-    band.style.setProperty(
-        '--grid-y',
-        (-(r.top + scrollY)).toFixed(2) + 'px'
-    );
-
-    if (r.bottom > 0 && r.top < innerHeight) {
-
-        band.style.setProperty(
-            '--lift',
-            Math.min(
-                2,
-                Math.max(0, r.top / innerHeight * 2)
-            ) + '%'
-        );
-
-    }
-
-    const start = Math.min(
-        sr.top + scrollY,
-        innerHeight * .88
-    );
-
-    const stickyTop =
-        parseFloat(getComputedStyle(band).top) || 0;
-
-    const end =
-        stickyTop - (sr.height - r.height);
-
-    const p = clamp(
-        (start - sr.top) / Math.max(1, start - end)
-    );
-
-    const tear = smooth(clamp(p / .38));
-
-    const uName = clamp((p - .32) / .25);
-
-    const uImg = clamp((p - .53) / .28);
-
-    band.style.setProperty(
-        '--tear-p',
-        tear.toFixed(4)
-    );
-
-    band.style.setProperty(
-        '--shade',
-        Math.min(1, tear * 6).toFixed(3)
-    );
-
-    band.style.setProperty(
-        '--name-o',
-        clamp(uName * 1.45).toFixed(3)
-    );
-
-    band.style.setProperty(
-        '--name-s',
-        (.84 + .16 * pop(uName)).toFixed(4)
-    );
-
-    band.style.setProperty(
-        '--img-o',
-        clamp(uImg * 1.45).toFixed(3)
-    );
-
-    band.style.setProperty(
-        '--img-s',
-        (.84 + .16 * pop(uImg)).toFixed(4)
-    );
-
-    band.style.setProperty(
-        '--img-y',
-        ((1 - easeOut(uImg)) * 18).toFixed(2) + 'px'
-    );
-};
-
-const schedule = () => {
-    if (!raf) {
-        raf = requestAnimationFrame(sync);
-    }
-};
-
-sync();
-
-addEventListener('scroll', schedule, { passive: true });
-addEventListener('resize', schedule, { passive: true });
-addEventListener('load', sync, { passive: true });
-
-motion.addEventListener('change', sync);
-</script>
-
-<script>
-(()=>{
- const nav=document.querySelector('.folio-nav')
- const toggle=nav.querySelector('button')
- const links=Array.from(nav.querySelectorAll('.folio-links a'))
- const sections=links.map(link=>document.querySelector(link.hash))
- const lettering=document.querySelector('header.wrap > svg g[font-size="150"]')
- function menu(open){
-   nav.classList.toggle('open',open)
-   toggle.setAttribute('aria-expanded',String(open))
-   toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation')
- }
- toggle.onclick=()=>menu(!nav.classList.contains('open'))
- document.addEventListener('click',e=>{
-   if(!nav.contains(e.target)||e.target.closest('a'))menu(false)
- })
- document.addEventListener('focusin',e=>{if(!nav.contains(e.target))menu(false)})
- document.addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&nav.classList.contains('open')){menu(false);toggle.focus()}
- })
- function update(){
-   const visible=lettering.getBoundingClientRect().bottom<=58 && scrollY>0
-   nav.inert=!visible
-   nav.classList.toggle('shown',visible)
-   if(!visible){menu(false);return}
-   let active=0
-   sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=110)active=i})
-   if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)
-     active=location.hash==='#blog' ? 4 : 5
-   links.forEach((link,i)=>{
-     if(i===active)link.setAttribute('aria-current','location')
-     else link.removeAttribute('aria-current')
-   })
- }
- addEventListener('resize',()=>{menu(false);update()})
- for(const event of ['scroll','pageshow','hashchange','load'])addEventListener(event,update,{passive:true})
- document.fonts.ready.then(update)
- update()
-})()
-</script>
 </body>
 </html>

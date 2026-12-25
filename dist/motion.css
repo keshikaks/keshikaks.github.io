@@ -1,0 +1,264 @@
+/* Smooth scrolling & GSAP orchestration support (non-invasive, scoped) */
+
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+/* Text mask containers */
+.anim-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: .06em;
+    margin-bottom: -.06em;
+}
+
+.anim-mask-in {
+    display: block;
+    will-change: transform;
+}
+
+.anim-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: .06em;
+    margin-bottom: -.06em;
+}
+
+.anim-word-in {
+    display: inline-block;
+    will-change: transform;
+}
+
+/* Animated resume & blog underlines matching contact-links */
+.resume a,
+.journal a {
+    text-decoration: none;
+    background-image:
+        linear-gradient(#bb1519, #bb1519),
+        linear-gradient(#771d2555, #771d2555);
+    background-repeat: no-repeat;
+    background-position:
+        0 calc(50% + .64em),
+        0 calc(50% + .64em);
+    background-size:
+        0% 1.5px,
+        100% 1px;
+    transition:
+        color .25s ease,
+        background-size .28s ease;
+}
+
+.resume a:hover,
+.resume a:focus-visible,
+.journal a:hover,
+.journal a:focus-visible {
+    color: #bb1519;
+    background-size:
+        100% 1.5px,
+        100% 1px;
+}
+
+/* Subtle hover feedback on social icons */
+.top-social a svg,
+.contact-secondary a svg {
+    transition: transform .22s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .top-social a:hover svg,
+    .top-social a:focus-visible svg,
+    .contact-secondary a:hover svg,
+    .contact-secondary a:focus-visible svg {
+        transform: translateY(-2px) scale(1.12);
+    }
+
+    .contact-email {
+        display: inline-flex;
+        will-change: transform;
+    }
+}
+
+/* Prevent CSS transform transitions from fighting GSAP when JS motion is active */
+html.js-motion .folio-nav {
+    transition: none;
+}
+
+html.js-motion .print {
+    transition: box-shadow .22s ease;
+}
+
+html.js-motion .print.moving {
+    transition: none;
+}
+
+/* Animated navbar active indicator on desktop */
+.folio-links {
+    position: relative;
+}
+
+.folio-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 7px;
+    height: 2px;
+    width: 0;
+    background: #771d25;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, width, opacity;
+}
+
+.folio-links.has-indicator a:not(:hover):not(:focus-visible):after {
+    transform: scaleX(0);
+    opacity: 0;
+}
+
+@media (max-width: 960px) {
+    .folio-indicator {
+        display: none;
+    }
+
+    .folio-links.has-indicator a[aria-current]:after {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* Torn-paper depth variable */
+.band div {
+    transform:
+        translate3d(0, var(--name-y, 0px), 0)
+        rotate(-5deg)
+        scaleX(calc(1.64 * var(--name-s, 1)))
+        scaleY(var(--name-s, 1));
+}
+
+/* CRT subtle static scanlines + sweep confined inside monitor glass */
+.sk-screen {
+    background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, .022) 0 1px,
+        transparent 1px 3px
+    );
+}
+
+.sk-scanline {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.sk-scanline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -28%;
+    height: 24%;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(242, 240, 235, .085) 50%,
+        transparent 100%
+    );
+    transform: translate3d(0, var(--scan-y, 0%), 0);
+    opacity: var(--scan-o, 0);
+}
+
+html.js-motion .sk-screen-body {
+    transition: none;
+}
+
+html.js-motion .sk-screen-body.is-swap {
+    animation: none;
+}
+
+/* LeetCode heatmap cell hover polish */
+.practice #heat i {
+    transition: transform .16s ease, filter .16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .practice #heat i:hover {
+        transform: scale(1.26);
+        position: relative;
+        z-index: 2;
+        filter: brightness(.92);
+    }
+}
+
+/* Experience & Beyond Code divider line reveal */
+html.js-motion .history .entry,
+html.js-motion .journal,
+html.js-motion footer {
+    position: relative;
+    border-top-color: transparent;
+}
+
+html.js-motion .history .entry::before,
+html.js-motion .journal::before,
+html.js-motion footer::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    background: #17171777;
+    transform: scaleX(var(--line-s, 1));
+    transform-origin: left center;
+    pointer-events: none;
+}
+
+html.js-motion .history .entry::before {
+    height: 1px;
+}
+
+html.js-motion .journal::before,
+html.js-motion footer::before {
+    height: 2px;
+    background: #171717;
+}
+
+/* Modal backdrop transition & overscroll containment */
+.work dialog {
+    overscroll-behavior: contain;
+}
+
+.work dialog::backdrop {
+    transition: opacity .28s ease;
+}
+
+.work dialog.is-closing::backdrop {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resume a,
+    .journal a,
+    .top-social a svg,
+    .contact-secondary a svg,
+    .practice #heat i,
+    .work dialog::backdrop {
+        transition: none;
+    }
+
+    .sk-scanline {
+        display: none;
+    }
+}

@@ -61,14 +61,17 @@
 
     const keys = Array.from(root.querySelectorAll('.sk-key'));
     const crt = root.querySelector('.sk-crt');
+    const screen = root.querySelector('.sk-screen');
     const screenBody = root.querySelector('.sk-screen-body');
     const screenHead = root.querySelector('.sk-screen-head');
     const screenList = root.querySelector('.sk-screen-list');
     const powerBtn = root.querySelector('.sk-power');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const hasGsap = () => typeof window.gsap !== 'undefined';
 
     let activeKey = 'frontend';
     let powered = true;
+    let booted = false;
     let audioCtx = null;
     let noiseBuffer = null;
     let lastSoundTime = 0;
@@ -184,6 +187,33 @@
         }
     }
 
+    function runScanSweep() {
+        if (!screen || reducedMotion.matches || !hasGsap()) return;
+        window.gsap.killTweensOf(screen);
+        window.gsap.fromTo(
+            screen,
+            { '--scan-y': '-120%', '--scan-o': 1 },
+            {
+                '--scan-y': '540%',
+                '--scan-o': 0,
+                duration: 0.42,
+                ease: 'power1.inOut'
+            }
+        );
+    }
+
+    function animateKeyPress(btn) {
+        if (reducedMotion.matches || !hasGsap()) return;
+        const top = btn?.querySelector('.sk-key-top');
+        if (!top) return;
+        window.gsap.killTweensOf(top);
+        window.gsap.fromTo(
+            top,
+            { y: 5 },
+            { y: btn.classList.contains('is-active') ? 4 : 0, duration: 0.16, ease: 'back.out(2.2)', clearProps: 'transform' }
+        );
+    }
+
     function renderCategory(keyId, animate) {
         const data = categories[keyId];
         if (!data) return;
@@ -204,9 +234,32 @@
         });
 
         if (animate && !reducedMotion.matches) {
-            screenBody.classList.remove('is-swap');
-            void screenBody.offsetWidth;
-            screenBody.classList.add('is-swap');
+            if (hasGsap()) {
+                const items = Array.from(screenList.children);
+                window.gsap.killTweensOf([screenBody, screenHead, items]);
+                window.gsap.fromTo(
+                    screenHead,
+                    { opacity: 0.25, y: 2 },
+                    { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out', clearProps: 'transform,opacity' }
+                );
+                window.gsap.fromTo(
+                    items,
+                    { opacity: 0, y: 4 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.22,
+                        stagger: 0.025,
+                        ease: 'power2.out',
+                        clearProps: 'transform,opacity'
+                    }
+                );
+                runScanSweep();
+            } else {
+                screenBody.classList.remove('is-swap');
+                void screenBody.offsetWidth;
+                screenBody.classList.add('is-swap');
+            }
         }
     }
 
@@ -214,6 +267,7 @@
         if (!categories[keyId]) return;
         const changed = activeKey !== keyId;
         activeKey = keyId;
+        booted = true;
 
         keys.forEach((btn) => {
             const selected = btn.dataset.skKey === keyId;
@@ -230,17 +284,97 @@
     }
 
     function setPower(nextState) {
+        const prev = powered;
         powered = Boolean(nextState);
+        booted = true;
         crt.classList.toggle('is-off', !powered);
         powerBtn.setAttribute('aria-pressed', String(powered));
         powerBtn.setAttribute('aria-label', powered ? 'Turn monitor off' : 'Turn monitor on');
         screenBody.setAttribute('aria-hidden', String(!powered));
+
+        if (prev === powered || reducedMotion.matches || !hasGsap()) {
+            if (hasGsap()) {
+                window.gsap.set(screenBody, { clearProps: 'transform,opacity' });
+            }
+            return;
+        }
+
+        window.gsap.killTweensOf(screenBody);
+        if (!powered) {
+            // Classic CRT horizontal-line collapse
+            window.gsap.timeline()
+                .to(screenBody, {
+                    scaleY: 0.025,
+                    scaleX: 1.04,
+                    opacity: 0.95,
+                    duration: 0.14,
+                    ease: 'power2.in',
+                    transformOrigin: '50% 50%'
+                })
+                .to(screenBody, {
+                    scaleX: 0,
+                    opacity: 0,
+                    duration: 0.14,
+                    ease: 'power3.in'
+                });
+        } else {
+            // Classic CRT warm-up
+            window.gsap.fromTo(
+                screenBody,
+                { scaleX: 0.25, scaleY: 0.03, opacity: 0, transformOrigin: '50% 50%' },
+                {
+                    scaleX: 1,
+                    scaleY: 1,
+                    opacity: 1,
+                    duration: 0.34,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity',
+                    onComplete: runScanSweep
+                }
+            );
+        }
     }
+
+    root.__skPrepBoot = () => {
+        if (booted || reducedMotion.matches || !hasGsap()) return;
+        window.gsap.set(screenBody, {
+            scaleX: 0.35,
+            scaleY: 0.025,
+            opacity: 0,
+            transformOrigin: '50% 50%'
+        });
+    };
+
+    root.__skBoot = () => {
+        if (booted || !powered) return;
+        booted = true;
+        if (reducedMotion.matches || !hasGsap()) {
+            if (hasGsap()) window.gsap.set(screenBody, { clearProps: 'transform,opacity' });
+            return;
+        }
+        window.gsap.killTweensOf(screenBody);
+        window.gsap.timeline()
+            .to(screenBody, {
+                scaleX: 1,
+                opacity: 0.85,
+                duration: 0.16,
+                ease: 'power2.out'
+            })
+            .to(screenBody, {
+                scaleY: 1,
+                opacity: 1,
+                duration: 0.28,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity'
+            })
+            .call(runScanSweep, null, '-=0.1');
+    };
 
     keys.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
             playSound('key');
             selectKey(btn.dataset.skKey);
+            animateKeyPress(btn);
         });
 
         btn.addEventListener('keydown', (e) => {
