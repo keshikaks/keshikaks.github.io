@@ -30,29 +30,164 @@ html.lenis body {
     will-change: transform;
 }
 
-/* V2 layered hero + full-screen scroll-over sections */
+/* V2 Torn-Paper KESHIKA Hero */
 .v2-hero {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 1;
     min-height: 100vh;
     min-height: 100svh;
     box-sizing: border-box;
-    padding-block: clamp(22px, 3vw, 48px) clamp(28px, 4vw, 56px);
+    padding: clamp(22px, 3vw, 40px) 0 clamp(28px, 4.5vw, 56px);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;
     background-color: #f2f0eb;
-    transform-origin: center center;
+}
+
+.hero-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.hero-top-l,
+.hero-top-r {
+    font-family: Archivo, sans-serif;
+    font-size: clamp(13px, 1.45vw, 22px);
+    letter-spacing: -0.055em;
+    line-height: 1;
+    color: #171717;
+    white-space: nowrap;
+}
+
+.hero-meta-r {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 28px);
 }
 
 .v2-hero .top-social {
-    align-self: flex-end;
-    margin-bottom: clamp(16px, 2.4vw, 36px);
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
 }
 
-.v2-hero > svg {
-    overflow: visible;
+.hero-band-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding-block: clamp(16px, 2.8vw, 38px);
+}
+
+.hero-band {
+    position: relative;
+    width: 100%;
+    height: clamp(290px, 37vw, 560px);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+}
+
+.hero-paper-layer {
+    position: absolute;
+    inset: 0;
+    will-change: clip-path;
+}
+
+.hero-black-tear {
+    position: absolute;
+    inset: 9% 0 0;
+    background: #171717;
+    clip-path: var(--tear);
+}
+
+.hero-wordmark {
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+    font-family: Archivo, sans-serif;
+    font-weight: 400;
+    font-size: 12vw;
+    letter-spacing: -0.065em;
+    color: #f2f0eb;
+    transform:
+        translate3d(var(--name-x, 0px), 0, 0)
+        rotate(-5deg)
+        scaleX(calc(1.64 * var(--name-s, 1)))
+        scaleY(var(--name-s, 1));
+    user-select: none;
+    will-change: transform, opacity;
+}
+
+.hero-portrait {
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    width: clamp(290px, 37vw, 560px);
+    height: auto;
+    clip-path: polygon(
+        23% 17%,
+        35% 5%,
+        53% 0,
+        65% 0,
+        83% 10%,
+        90% 24%,
+        95% 39%,
+        93% 57%,
+        97% 71%,
+        100% 72%,
+        100% 96%,
+        87% 94%,
+        74% 97%,
+        60% 94%,
+        43% 95%,
+        21% 93%,
+        5% 97%,
+        10% 74%,
+        15% 67%,
+        14% 48%,
+        22% 40%
+    );
+    will-change: transform, opacity;
+}
+
+.hero-band .tear-wrap {
+    z-index: 3;
+}
+
+@media (max-width: 720px) {
+    .hero-bar {
+        gap: 8px;
+    }
+
+    .hero-top-l,
+    .hero-top-r {
+        font-size: clamp(11px, 3.05vw, 15px);
+    }
+
+    .hero-meta-r {
+        gap: 8px;
+    }
+
+    .v2-hero .top-social a {
+        padding: 0 3px;
+    }
+
+    .hero-band {
+        height: clamp(230px, 60vw, 340px);
+    }
+
+    .hero-wordmark {
+        font-size: 13vw;
+    }
+
+    .hero-portrait {
+        width: clamp(230px, 60vw, 340px);
+    }
 }
 
 .v2-main {
@@ -60,68 +195,73 @@ html.lenis body {
     z-index: 2;
 }
 
-/* Full-screen dark About section sliding smoothly over Hero */
+/* About section: natural vertical flow on cream paper */
 .v2-about {
     position: relative;
     z-index: 2;
-    min-height: 100vh;
-    min-height: 100svh;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    padding-block: clamp(72px, 8vw, 128px);
-    background-color: #171717;
-    color: #f2f0eb;
-    border-top: 1px solid rgba(242, 240, 235, 0.1);
-    box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.28);
+    padding-block: clamp(56px, 7.5vw, 118px);
+    background-color: #f2f0eb;
+    color: #171717;
+    border-top: 1px solid rgba(23, 23, 23, 0.14);
 }
 
 .v2-about .bio {
     display: grid;
-    grid-template-columns: 1fr 1.04fr;
-    gap: clamp(32px, 6vw, 88px);
+    grid-template-columns: 0.88fr 1.12fr;
+    gap: clamp(28px, 6vw, 84px);
     align-items: center;
 }
 
-.v2-about .bio-void {
-    min-height: 1px;
-    pointer-events: none;
+/* Self-contained About portrait illustration */
+.v2-about .bio-face {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.v2-about .bio-face img {
+    display: block;
+    width: clamp(200px, 22vw, 300px);
+    max-width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
 }
 
 .v2-about .bio-hey {
-    color: #c93b44;
+    color: #771d25;
 }
 
 .v2-about .identity {
-    color: #e28086;
+    color: #A52A2A;
 }
 
 .v2-about article h3 {
-    color: #f2f0eb;
+    color: #171717;
     font-size: clamp(18px, 1.5vw, 24px);
     letter-spacing: 0.04em;
 }
 
 .v2-about article b {
-    color: #f2f0eb;
+    color: #171717;
 }
 
 .v2-about .resume a {
-    color: #f2f0eb;
+    color: #171717;
 }
 
 @media (max-width: 820px) {
     .v2-about .bio {
         grid-template-columns: 1fr;
-        gap: 0;
+        gap: 28px;
     }
 
-    .v2-about .bio-void {
-        display: none;
+    .v2-about .bio-face img {
+        width: min(195px, 52vw);
     }
 }
 
-/* Mid surface: torn-paper portrait + Skills & Tools + LeetCode */
+/* Mid surface: Skills & Tools + LeetCode in natural vertical flow (no sticky clipping) */
 .v2-work-layers {
     position: relative;
     z-index: 3;
@@ -129,20 +269,15 @@ html.lenis body {
 }
 
 .v2-mid-surface {
-    position: sticky;
-    top: var(--mid-sticky-top, 0px);
+    position: relative;
     z-index: 1;
     background-color: #f2f0eb;
-    padding-top: clamp(48px, 7vw, 112px);
-    padding-bottom: clamp(48px, 6vw, 96px);
-    transform-origin: center bottom;
+    padding-top: clamp(48px, 6.5vw, 96px);
+    padding-bottom: clamp(56px, 7vw, 108px);
+    border-top: 1px solid rgba(23, 23, 23, 0.14);
 }
 
-.v2-mid-surface .band-stage {
-    margin-top: 0;
-}
-
-/* Full-width Selected Work scroll-over cover */
+/* Full-width Selected Work section cleanly following LeetCode */
 .v2-work {
     position: relative;
     z-index: 2;
@@ -152,7 +287,8 @@ html.lenis body {
     padding-block: clamp(72px, 8vw, 128px) clamp(64px, 7vw, 110px);
     background-color: #f2f0eb;
     border-top: 2px solid #171717;
-    box-shadow: 0 -28px 64px rgba(23, 23, 23, 0.16);
+    box-shadow: 0 -20px 48px rgba(23, 23, 23, 0.08);
+    will-change: transform;
 }
 
 .v2-work .work {
@@ -165,12 +301,12 @@ html.lenis body {
     background-color: #f2f0eb;
 }
 
-/* Animated resume & blog underlines */
+/* Animated resume underlines on cream surface */
 .resume a {
     text-decoration: none;
     background-image:
         linear-gradient(#bb1519, #bb1519),
-        linear-gradient(rgba(242, 240, 235, 0.35), rgba(242, 240, 235, 0.35));
+        linear-gradient(#771d2555, #771d2555);
     background-repeat: no-repeat;
     background-position:
         0 calc(50% + .64em),
@@ -185,7 +321,7 @@ html.lenis body {
 
 .resume a:hover,
 .resume a:focus-visible {
-    color: #e28086;
+    color: #bb1519;
     background-size:
         100% 1.5px,
         100% 1px;
@@ -386,10 +522,13 @@ html.js-motion .print.moving {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .v2-hero,
     .v2-mid-surface {
         position: relative;
         top: auto;
+    }
+
+    .hero-band .tear-wrap {
+        display: none;
     }
 
     .resume a,

@@ -23,10 +23,9 @@
     const easeOut = (u) => 1 - Math.pow(1 - u, 3);
 
     // -------------------------------------------------------------------------
-    // Torn-paper polygon geometry (always required regardless of motion pref)
+    // Torn-paper polygon geometry (used in the landing hero)
     // -------------------------------------------------------------------------
-    const stage = q('.band-stage');
-    const band = q('.band');
+    const band = q('.hero-band');
 
     if (band) {
         const edge = (b) =>
@@ -81,13 +80,11 @@
         if (!band) return;
         band.style.setProperty('--tear-p', 1);
         band.style.setProperty('--shade', 0);
-        band.style.setProperty('--name-o', 1);
-        band.style.setProperty('--name-s', 1);
-        band.style.setProperty('--name-y', '0px');
-        band.style.setProperty('--img-o', 1);
-        band.style.setProperty('--img-s', 1);
-        band.style.setProperty('--img-y', '0px');
-        band.style.setProperty('--lift', '0%');
+        const wordmark = q('.hero-wordmark', band);
+        if (wordmark) {
+            wordmark.style.setProperty('--name-x', '0px');
+            wordmark.style.setProperty('--name-s', 1);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -100,7 +97,7 @@
     const currentPage = document.body?.dataset.page || 'home';
     const isHomePage = currentPage === 'home';
     const heroEl = q('.v2-hero');
-    const heroLettering = heroEl ? q('svg g[font-size="150"]', heroEl) : null;
+    const heroWordmark = heroEl ? q('.hero-wordmark', heroEl) : null;
     const reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
     const navBreakpoint = 1080;
 
@@ -112,22 +109,10 @@
         return hash.startsWith('#') && hash.length > 1 ? q(hash) : null;
     });
 
-    const workLayersEl = q('.v2-work-layers');
-    const midSurfaceEl = q('.v2-mid-surface');
-
-    function updateMidStickyTop() {
-        if (!midSurfaceEl) return;
-        const topVal = Math.min(0, Math.round(window.innerHeight - midSurfaceEl.offsetHeight));
-        midSurfaceEl.style.setProperty('--mid-sticky-top', topVal + 'px');
-    }
+    function updateMidStickyTop() {}
 
     function getScrollTargetY(el) {
         if (!el || el === heroEl) return 0;
-        if (workLayersEl && midSurfaceEl && midSurfaceEl.contains(el)) {
-            const layersTop = workLayersEl.getBoundingClientRect().top + window.scrollY;
-            const relTop = el.getBoundingClientRect().top - midSurfaceEl.getBoundingClientRect().top;
-            return Math.max(0, Math.round(layersTop + relTop));
-        }
         return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
     }
 
@@ -403,13 +388,16 @@
 
     runPageEnterTransition();
 
-    const heroCoverTriggerEl = q('#about');
+    const aboutSectionEl = q('#about');
     const shouldShowHomeNav = () => {
         if (!isHomePage) return true;
-        if (heroCoverTriggerEl) {
-            return heroCoverTriggerEl.getBoundingClientRect().top <= Math.round(window.innerHeight * 0.42) && window.scrollY > 40;
+        if (heroWordmark) {
+            return heroWordmark.getBoundingClientRect().bottom <= 70 && window.scrollY > 40;
         }
-        return heroLettering ? heroLettering.getBoundingClientRect().bottom <= 58 && window.scrollY > 0 : false;
+        if (aboutSectionEl) {
+            return aboutSectionEl.getBoundingClientRect().top <= 160 && window.scrollY > 40;
+        }
+        return false;
     };
 
     // -------------------------------------------------------------------------
@@ -520,151 +508,138 @@
         anchorLinks.forEach((a) => a.addEventListener('click', onAnchorClick));
 
         // ---------------------------------------------------------------------
-        // 1. Continuous Opening Animation: centered face -> PORTFOLIO assembly
+        // 1. Hero Torn-Paper Opening Animation
         // ---------------------------------------------------------------------
-        const heroSvg = heroEl ? q('svg', heroEl) : null;
+        const heroPaperLayer = heroEl ? q('.hero-paper-layer', heroEl) : null;
+        const heroPortrait = heroEl ? q('.hero-portrait', heroEl) : null;
         const heroTopL = heroEl ? q('.hero-top-l', heroEl) : null;
         const heroTopR = heroEl ? q('.hero-top-r', heroEl) : null;
-        const heroPortf = heroEl ? q('.hero-portf', heroEl) : null;
-        const heroLio = heroEl ? q('.hero-lio', heroEl) : null;
-        const heroFace = heroEl ? q('.hero-face', heroEl) : null;
-        const heroArrow = heroEl ? q('.hero-arrow', heroEl) : null;
-        const heroNote = heroEl ? q('.hero-note', heroEl) : null;
         const socialIcons = heroEl ? qa('.top-social a', heroEl) : [];
 
-        if (isHomePage && heroSvg && heroFace) {
+        if (isHomePage && band) {
             const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-            // SVG <image x="607" y="-11" width="220" height="220"> center is (717, 99);
-            // SVG viewBox="0 0 1120 300" center is (560, 150) => delta (-157, +51)
-            if (heroPortf) gsap.set(heroPortf, { y: 128, x: -16, opacity: 0 });
-            if (heroLio) gsap.set(heroLio, { y: 128, x: 16, opacity: 0 });
-            if (heroTopL && heroTopR) gsap.set([heroTopL, heroTopR], { opacity: 0, y: 10 });
-            if (heroNote) gsap.set(heroNote, { opacity: 0, y: 8 });
-            if (socialIcons.length) gsap.set(socialIcons, { opacity: 0, y: -8 });
-            if (heroArrow) {
-                const arrowLen = heroArrow.getTotalLength();
-                gsap.set(heroArrow, { strokeDasharray: arrowLen, strokeDashoffset: arrowLen });
+            // Clean cream canvas at t = 0
+            band.style.setProperty('--tear-p', 0);
+            band.style.setProperty('--shade', 0);
+            if (heroPaperLayer) gsap.set(heroPaperLayer, { clipPath: 'inset(0 100% 0 0)' });
+            if (heroWordmark) {
+                gsap.set(heroWordmark, { opacity: 0, '--name-x': '-24px', '--name-s': 0.9 });
+            }
+            if (heroPortrait) {
+                gsap.set(heroPortrait, { opacity: 0, y: 54, scale: 0.93, transformOrigin: '50% 85%' });
+            }
+            if (heroTopL && heroTopR) gsap.set([heroTopL, heroTopR], { opacity: 0, y: 8 });
+            if (socialIcons.length) gsap.set(socialIcons, { opacity: 0, y: -6 });
+
+            // Step 1-2: Smooth horizontal tearing animation revealing black torn paper
+            if (heroPaperLayer) {
+                heroTl.to(heroPaperLayer, {
+                    clipPath: 'inset(0 0% 0 0)',
+                    duration: 0.82,
+                    ease: 'power3.inOut',
+                    clearProps: 'clipPath'
+                }, 0.08);
             }
 
-            // Step 1-2: Face enters smoothly at screen center
-            gsap.set(heroFace, {
-                x: -157,
-                y: 51,
-                scale: 1.02,
-                opacity: 0,
-                svgOrigin: '717 99'
-            });
+            heroTl.to(band, {
+                '--tear-p': 1,
+                duration: 0.78,
+                ease: 'power2.inOut'
+            }, 0.12);
 
-            heroTl
-                .to(heroFace, {
+            heroTl.fromTo(
+                band,
+                { '--shade': 0 },
+                { '--shade': 0.85, duration: 0.34, ease: 'power2.out' },
+                0.12
+            ).to(band, {
+                '--shade': 0,
+                duration: 0.32,
+                ease: 'power2.inOut'
+            }, 0.56);
+
+            // Step 3: Oversized KESHIKA lettering behind portrait
+            if (heroWordmark) {
+                heroTl.to(heroWordmark, {
                     opacity: 1,
-                    scale: 1.24,
-                    duration: 0.36,
-                    ease: 'power2.out'
-                }, 0.04)
-                // Step 3: Face glides smoothly into its O slot in PORTFOLIO
-                .to(heroFace, {
-                    x: 0,
+                    '--name-x': '0px',
+                    '--name-s': 1,
+                    duration: 0.64,
+                    ease: 'power3.out'
+                }, 0.44);
+            }
+
+            // Step 4: Red-cutout portrait emerges smoothly upward from below
+            if (heroPortrait) {
+                heroTl.to(heroPortrait, {
+                    opacity: 1,
                     y: 0,
                     scale: 1,
-                    duration: 0.56,
-                    ease: 'power3.inOut',
-                    clearProps: 'transform,opacity,svgOrigin'
-                }, 0.44)
-                // Step 4: PORTF and LIO assemble cleanly around the face
-                .to([heroPortf, heroLio].filter(Boolean), {
-                    x: 0,
-                    y: 0,
-                    opacity: 1,
-                    duration: 0.52,
-                    stagger: 0.05,
+                    duration: 0.7,
                     ease: 'power3.out',
                     clearProps: 'transform,opacity'
                 }, 0.62);
-
-            // Step 5: Draw handwritten arrow after PORTFOLIO is assembled
-            if (heroArrow) {
-                heroTl.to(heroArrow, {
-                    strokeDashoffset: 0,
-                    duration: 0.38,
-                    ease: 'power2.inOut',
-                    clearProps: 'strokeDasharray,strokeDashoffset'
-                }, 0.98);
             }
 
-            // Step 6: Reveal "that's me!"
-            if (heroNote) {
-                heroTl.to(heroNote, {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.32,
-                    ease: 'power2.out',
-                    clearProps: 'transform,opacity'
-                }, 1.14);
-            }
-
-            // Step 7: Reveal Developer & Creator, 2026 and social icons
+            // Step 5: Developer & Creator, 2026 and social icons settle in cleanly
             if (heroTopL && heroTopR) {
                 heroTl.to([heroTopL, heroTopR], {
                     opacity: 1,
                     y: 0,
-                    duration: 0.34,
-                    stagger: 0.04,
+                    duration: 0.42,
+                    stagger: 0.05,
                     clearProps: 'transform,opacity'
-                }, 1.16);
+                }, 0.96);
             }
 
             if (socialIcons.length) {
                 heroTl.to(socialIcons, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.32,
-                    stagger: 0.06,
+                    duration: 0.38,
+                    stagger: 0.07,
                     clearProps: 'transform,opacity'
-                }, 1.2);
+                }, 1.0);
             }
         }
 
         // ---------------------------------------------------------------------
-        // 2. About Full-Screen Scroll-Over & Masked Heading Reveal
+        // 2. About Section (natural vertical scroll, left face + masked heading)
         // ---------------------------------------------------------------------
         const aboutEl = q('#about');
+        const aboutFace = aboutEl ? q('.bio-face', aboutEl) : null;
         const aboutTitle = aboutEl ? q('.anim-mask-in', aboutEl) : null;
         const aboutHey = aboutEl ? q('.bio-hey', aboutEl) : null;
         const aboutIdentity = aboutEl ? q('.identity', aboutEl) : null;
 
-        if (heroEl && aboutEl && hasST) {
-            gsap.to(heroEl, {
-                scale: 0.96,
-                opacity: 0.32,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: aboutEl,
-                    start: 'top bottom',
-                    end: 'top top',
-                    scrub: true,
-                    onLeave: () => { heroEl.style.visibility = 'hidden'; },
-                    onEnterBack: () => { heroEl.style.visibility = 'visible'; }
-                }
-            });
-        }
-
         if (aboutEl && hasST) {
+            if (aboutFace) gsap.set(aboutFace, { opacity: 0, y: 20, scale: 0.96 });
             if (aboutHey) gsap.set(aboutHey, { opacity: 0, y: 12 });
             if (aboutTitle) gsap.set(aboutTitle, { yPercent: 108 });
             if (aboutIdentity) gsap.set(aboutIdentity, { opacity: 0, y: 10 });
 
             ScrollTrigger.create({
                 trigger: aboutEl,
-                start: 'top 64%',
+                start: 'top 76%',
                 once: true,
                 onEnter: () => {
+                    if (aboutFace) {
+                        gsap.to(aboutFace, {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            duration: 0.68,
+                            ease: 'power3.out',
+                            clearProps: 'transform,opacity'
+                        });
+                    }
                     if (aboutHey) {
                         gsap.to(aboutHey, {
                             opacity: 1,
                             y: 0,
                             duration: 0.45,
+                            delay: 0.05,
                             ease: 'power2.out',
                             clearProps: 'transform,opacity'
                         });
@@ -673,7 +648,7 @@
                         gsap.to(aboutTitle, {
                             yPercent: 0,
                             duration: 0.72,
-                            delay: 0.06,
+                            delay: 0.1,
                             ease: 'power3.out',
                             clearProps: 'transform'
                         });
@@ -683,7 +658,7 @@
                             opacity: 1,
                             y: 0,
                             duration: 0.5,
-                            delay: 0.2,
+                            delay: 0.22,
                             ease: 'power2.out',
                             clearProps: 'transform,opacity'
                         });
@@ -693,64 +668,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 3. Torn-Paper KESHIKA Reveal via ScrollTrigger + Depth
-        // ---------------------------------------------------------------------
-        let bandMetrics = { stickyTop: 0 };
-        const cacheBandMetrics = () => {
-            if (!band) return;
-            bandMetrics.stickyTop = parseFloat(getComputedStyle(band).top) || 0;
-        };
-
-        const updateBand = () => {
-            if (!band || !stage) return;
-            const r = band.getBoundingClientRect();
-            const sr = stage.getBoundingClientRect();
-
-            band.style.setProperty('--grid-y', (-(r.top + window.scrollY)).toFixed(2) + 'px');
-
-            if (r.bottom > 0 && r.top < window.innerHeight) {
-                band.style.setProperty(
-                    '--lift',
-                    Math.min(2, Math.max(0, (r.top / window.innerHeight) * 2)) + '%'
-                );
-            }
-
-            const start = Math.min(sr.top + window.scrollY, window.innerHeight * 0.88);
-            const end = bandMetrics.stickyTop - (sr.height - r.height);
-            const p = clamp((start - sr.top) / Math.max(1, start - end));
-
-            const tear = smooth(clamp(p / 0.38));
-            const uName = clamp((p - 0.32) / 0.25);
-            const uImg = clamp((p - 0.53) / 0.28);
-
-            band.style.setProperty('--tear-p', tear.toFixed(4));
-            band.style.setProperty('--shade', Math.min(1, tear * 6).toFixed(3));
-            band.style.setProperty('--name-o', clamp(uName * 1.45).toFixed(3));
-            band.style.setProperty('--name-s', (0.84 + 0.16 * pop(uName)).toFixed(4));
-            // Subtle depth separation between background KESHIKA lettering and foreground portrait
-            band.style.setProperty('--name-y', ((0.55 - p) * 14).toFixed(2) + 'px');
-            band.style.setProperty('--img-o', clamp(uImg * 1.45).toFixed(3));
-            band.style.setProperty('--img-s', (0.84 + 0.16 * pop(uImg)).toFixed(4));
-            band.style.setProperty('--img-y', ((1 - easeOut(uImg)) * 18 - p * 4).toFixed(2) + 'px');
-        };
-
-        if (band && stage && hasST) {
-            cacheBandMetrics();
-            updateBand();
-            ScrollTrigger.create({
-                trigger: stage,
-                start: 'top bottom',
-                end: 'bottom top',
-                onRefresh: () => {
-                    cacheBandMetrics();
-                    updateBand();
-                },
-                onUpdate: updateBand
-            });
-        }
-
-        // ---------------------------------------------------------------------
-        // 4. Skills & Tools Modern Laptop Entrance
+        // 3. Skills & Tools Modern Laptop Entrance
         // ---------------------------------------------------------------------
         const skRoot = q('#skills [data-sk-root]');
         if (skRoot && hasST) {
@@ -825,18 +743,21 @@
         const cards = qa('.work .board .print');
         const cardAngles = [-10, 6, -5, 9];
 
-        if (midSurfaceEl && workSection && hasST) {
-            gsap.to(midSurfaceEl, {
-                scale: 0.975,
-                opacity: 0.42,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: workSection,
-                    start: 'top bottom',
-                    end: 'top top',
-                    scrub: true
+        if (workSection && hasST) {
+            gsap.fromTo(
+                workSection,
+                { y: 36 },
+                {
+                    y: 0,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: workSection,
+                        start: 'top bottom',
+                        end: 'top 55%',
+                        scrub: true
+                    }
                 }
-            });
+            );
         }
 
         if (workSection && hasST) {
@@ -912,18 +833,12 @@
 
         const onResize = () => {
             setMenuOpen(false);
-            updateMidStickyTop();
-            cacheBandMetrics();
-            updateBand();
             syncNavState();
             if (navShown) moveIndicator(Math.max(0, activeNavIndex), true);
             if (hasST) ScrollTrigger.refresh();
         };
 
         const onLoadOrFonts = () => {
-            updateMidStickyTop();
-            cacheBandMetrics();
-            updateBand();
             syncNavState();
             if (hasST) ScrollTrigger.refresh();
         };

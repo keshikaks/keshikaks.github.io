@@ -291,79 +291,7 @@ b {
     overflow-wrap: anywhere;
 }
 
-/* TORN PAPER PORTRAIT */
-
-.band-stage {
-    position: relative;
-    margin: 7vw 0 3.5vw;
-    height: calc(37vw + 55vh);
-    height: calc(37vw + 55svh);
-}
-
-.band {
-    position: sticky;
-    top: max(0px, calc((100vh - 37vw) * .5));
-    top: max(0px, calc((100svh - 37vw) * .5));
-    height: 37vw;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-}
-
-.band:before {
-    content: "";
-    position: absolute;
-    inset: 9% 0 0;
-    background: #171717;
-    clip-path: var(--tear);
-}
-
-.band div {
-    position: absolute;
-    white-space: nowrap;
-    font-size: 12vw;
-    color: #f2f0eb;
-    opacity: var(--name-o, 0);
-    transform:
-        rotate(-5deg)
-        scaleX(calc(1.64 * var(--name-s, 1)))
-        scaleY(var(--name-s, 1));
-    will-change: transform, opacity;
-}
-
-.band img {
-    width: 37vw;
-    position: absolute;
-    top: 0;
-    clip-path: polygon(
-        23% 17%,
-        35% 5%,
-        53% 0,
-        65% 0,
-        83% 10%,
-        90% 24%,
-        95% 39%,
-        93% 57%,
-        97% 71%,
-        100% 72%,
-        100% 96%,
-        87% 94%,
-        74% 97%,
-        60% 94%,
-        43% 95%,
-        21% 93%,
-        5% 97%,
-        10% 74%,
-        15% 67%,
-        14% 48%,
-        22% 40%
-    );
-    opacity: var(--img-o, 0);
-    transform:
-        translateY(calc(var(--lift, 0) + var(--img-y, 0px)))
-        scale(var(--img-s, 1));
-    will-change: transform, opacity;
-}
+/* TORN PAPER TEAR EDGES */
 
 .tear-wrap {
     position: absolute;
@@ -753,95 +681,61 @@ html { scroll-padding-top: 86px }
 
 <!-- HEADER -->
 
-<header class="wrap v2-hero">
+<header class="v2-hero">
 
     <h1 class="sr-only">Keshika K S — Full-Stack Developer &amp; Creative Technologist</h1>
 
-    <nav class="top-social" aria-label="Social links">
+    <div class="wrap hero-bar">
+        <span class="hero-top-l">DEVELOPER &amp; CREATOR</span>
+        <div class="hero-meta-r">
+            <span class="hero-top-r">2026</span>
+            <nav class="top-social" aria-label="Social links">
 
-        <a href="https://github.com/keshikaks" aria-label="GitHub">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <use href="#gh"/>
-            </svg>
-        </a>
+                <a href="https://github.com/keshikaks" aria-label="GitHub">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#gh"/>
+                    </svg>
+                </a>
 
-        <a href="https://www.linkedin.com/in/keshika-k-s-/" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <use href="#li"/>
-            </svg>
-        </a>
+                <a href="https://www.linkedin.com/in/keshika-k-s-/" aria-label="LinkedIn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#li"/>
+                    </svg>
+                </a>
 
-        <a href="https://leetcode.com/u/xOHbO8GQOO/" aria-label="LeetCode">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <use href="#lc"/>
-            </svg>
-        </a>
+                <a href="https://leetcode.com/u/xOHbO8GQOO/" aria-label="LeetCode">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#lc"/>
+                    </svg>
+                </a>
 
-    </nav>
+            </nav>
+        </div>
+    </div>
 
-    <svg viewBox="0 0 1120 300" aria-hidden="true">
+    <div class="hero-band-wrap">
+        <div class="hero-band">
+            <div class="hero-paper-layer" aria-hidden="true">
+                <div class="hero-black-tear"></div>
+            </div>
 
-        <defs>
-            <clipPath id="hero-word-clip">
-                <rect x="-30" y="34" width="1180" height="140"/>
-            </clipPath>
-        </defs>
+            <div class="hero-wordmark" aria-hidden="true">KESHIKA</div>
 
-        <text class="hero-top-l"
-              x="3"
-              y="31"
-              font-size="26"
-              textLength="345"
-              lengthAdjust="spacingAndGlyphs">
-            DEVELOPER &amp; CREATOR
-        </text>
+            <img class="hero-portrait"
+                 src="portrait.webp"
+                 alt="Sepia portrait illustration of Keshika K S in round glasses framed by torn red paper"
+                 decoding="async"
+                 fetchpriority="high">
 
-        <text class="hero-top-r"
-              x="1110"
-              y="31"
-              font-size="26"
-              text-anchor="end">
-            2026
-        </text>
+            <span class="tear-wrap tear-wrap-t" aria-hidden="true">
+                <span class="tear tear-t"></span>
+            </span>
 
-        <g font-size="150" clip-path="url(#hero-word-clip)">
-            <text class="hero-portf"
-                  x="-8"
-                  y="155"
-                  textLength="625"
-                  lengthAdjust="spacingAndGlyphs">PORTF</text>
-
-            <text class="hero-lio"
-                  x="808"
-                  y="155"
-                  textLength="308"
-                  lengthAdjust="spacingAndGlyphs">LIO</text>
-        </g>
-
-        <image class="hero-face"
-               href="face.webp"
-               x="607"
-               y="-11"
-               width="220"
-               height="220"/>
-
-        <g fill="none"
-           stroke="#171717"
-           stroke-width="2.8"
-           stroke-linecap="round">
-
-            <path class="hero-arrow" d="M767 246Q715 251 719 197M710 213L719 196 728 210"/>
-
-        </g>
-
-        <g transform="rotate(5 778 260)">
-            <text class="hero-note"
-                  x="778"
-                  y="260"
-                  style="font:40px Caveat;letter-spacing:0">that's me!</text>
-        </g>
-
-    </svg>
+            <span class="tear-wrap tear-wrap-b" aria-hidden="true">
+                <span class="tear tear-b"></span>
+            </span>
+        </div>
+    </div>
 
 </header>
 
@@ -865,7 +759,12 @@ html { scroll-padding-top: 86px }
     <section id="about" class="v2-about" aria-labelledby="about-heading">
         <div class="wrap bio">
 
-            <div class="bio-void" aria-hidden="true"></div>
+            <!-- Illustrated portrait — self-contained block for independent removal if needed -->
+            <figure class="bio-face">
+                <img src="face.webp"
+                     alt="Black-and-white line illustration of Keshika K S wearing glasses"
+                     decoding="async">
+            </figure>
 
             <article>
 
@@ -908,32 +807,6 @@ I build full-stack applications, experiment with new technologies and enjoy turn
 
     <div class="v2-work-layers">
     <div class="v2-mid-surface">
-
-    <!-- TORN PAPER PORTRAIT -->
-
-    <div class="band-stage">
-
-        <div class="band">
-
-            <div aria-hidden="true">KESHIKA</div>
-
-            <img
-                src="portrait.webp"
-                alt="Sepia portrait illustration of Keshika K S in round glasses framed by torn red paper"
-                loading="lazy"
-                decoding="async">
-
-            <span class="tear-wrap tear-wrap-t" aria-hidden="true">
-                <span class="tear tear-t"></span>
-            </span>
-
-            <span class="tear-wrap tear-wrap-b" aria-hidden="true">
-                <span class="tear tear-b"></span>
-            </span>
-
-        </div>
-
-    </div>
 
     <!-- SKILLS & TOOLS -->
 
