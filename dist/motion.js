@@ -91,14 +91,45 @@
     }
 
     // -------------------------------------------------------------------------
-    // Navigation shell (shared across motion & reduced-motion modes)
+    // Navigation shell & page identity (shared across motion modes)
     // -------------------------------------------------------------------------
     const nav = q('.folio-nav');
     const navToggle = nav ? q('button', nav) : null;
     const navLinksWrap = nav ? q('.folio-links', nav) : null;
     const navLinks = nav ? qa('.folio-links a', nav) : [];
-    const navSections = navLinks.map((link) => q(link.hash));
-    const heroLettering = q('header.wrap > svg g[font-size="150"]');
+    const currentPage = document.body?.dataset.page || 'home';
+    const isHomePage = currentPage === 'home';
+    const heroEl = q('.v2-hero');
+    const heroLettering = heroEl ? q('svg g[font-size="150"]', heroEl) : null;
+    const reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+    const navBreakpoint = 1080;
+
+    // Resolve each nav link to its homepage target element (null for external/subpage links)
+    const navTargets = navLinks.map((link) => {
+        if (!isHomePage) return null;
+        if (link.hasAttribute('data-nav-home')) return heroEl;
+        const hash = link.getAttribute('href') || '';
+        return hash.startsWith('#') && hash.length > 1 ? q(hash) : null;
+    });
+
+    const workLayersEl = q('.v2-work-layers');
+    const midSurfaceEl = q('.v2-mid-surface');
+
+    function updateMidStickyTop() {
+        if (!midSurfaceEl) return;
+        const topVal = Math.min(0, Math.round(window.innerHeight - midSurfaceEl.offsetHeight));
+        midSurfaceEl.style.setProperty('--mid-sticky-top', topVal + 'px');
+    }
+
+    function getScrollTargetY(el) {
+        if (!el || el === heroEl) return 0;
+        if (workLayersEl && midSurfaceEl && midSurfaceEl.contains(el)) {
+            const layersTop = workLayersEl.getBoundingClientRect().top + window.scrollY;
+            const relTop = el.getBoundingClientRect().top - midSurfaceEl.getBoundingClientRect().top;
+            return Math.max(0, Math.round(layersTop + relTop));
+        }
+        return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
+    }
 
     let indicator = null;
     if (navLinksWrap) {
@@ -141,8 +172,8 @@
     let navShown = false;
 
     function moveIndicator(index, immediate) {
-        if (!navLinksWrap || !indicator || !navLinks[index]) return;
-        const desktopNav = window.innerWidth > 960;
+        if (!navLinksWrap || !indicator || index < 0 || !navLinks[index]) return;
+        const desktopNav = window.innerWidth > navBreakpoint;
         navLinksWrap.classList.toggle('has-indicator', desktopNav && hasGsap);
         if (!desktopNav || !hasGsap) {
             indicator.style.opacity = '0';
@@ -166,13 +197,26 @@
     }
 
     function updateActiveNav(immediate) {
-        if (!nav || !navSections.length) return;
+        if (!nav || !navLinks.length) return;
+        if (!isHomePage) {
+            const pageIdx = navLinks.findIndex((l) => l.getAttribute('aria-current') === 'page');
+            if (pageIdx >= 0) {
+                activeNavIndex = pageIdx;
+                if (navShown) moveIndicator(pageIdx, immediate);
+            }
+            return;
+        }
+
+        const y = window.scrollY + 124;
         let active = 0;
-        navSections.forEach((sec, i) => {
-            if (sec && sec.getBoundingClientRect().top <= 116) active = i;
+        navTargets.forEach((sec, i) => {
+            if (!sec) return;
+            const docTop = getScrollTargetY(sec);
+            if (y >= docTop) active = i;
         });
         if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
-            active = location.hash === '#blog' ? 4 : 5;
+            const contactIdx = navLinks.findIndex((l) => l.getAttribute('href') === '#contact');
+            if (contactIdx >= 0) active = contactIdx;
         }
         if (active !== activeNavIndex || immediate) {
             activeNavIndex = active;
@@ -222,17 +266,168 @@
     }
 
     // -------------------------------------------------------------------------
+    // Pixelmorphic Page Transition Curtain
+    // -------------------------------------------------------------------------
+    const curtainEl = q('.px-curtain');
+    let curtainTiles = [];
+    const PT_STORAGE_KEY = 'v2_pt';
+
+    function buildCurtainTiles() {
+        if (!curtainEl || curtainTiles.length) return curtainTiles;
+        const frag = document.createDocumentFragment();
+        const total = 40;
+        const maroonSpots = new Set([6, 13, 27, 34]);
+        for (let i = 0; i < total; i++) {
+            const tile = document.createElement('span');
+            tile.className = 'px-tile' + (maroonSpots.has(i) ? ' is-maroon' : i % 3 === 0 ? ' is-soft' : '');
+            frag.append(tile);
+        }
+        curtainEl.append(frag);
+        curtainTiles = qa('.px-tile', curtainEl);
+        return curtainTiles;
+    }
+
+    function clearCurtainImmediate() {
+        if (!curtainEl) return;
+        curtainEl.classList.remove('is-active');
+        if (hasGsap && curtainTiles.length) {
+            window.gsap.killTweensOf(curtainTiles);
+            window.gsap.set(curtainTiles, { scale: 0, opacity: 0, clearProps: 'transform,opacity' });
+        }
+    }
+
+    function runPageEnterTransition() {
+        if (!curtainEl || reducedMotionQuery.matches || !hasGsap) {
+            try { sessionStorage.removeItem(PT_STORAGE_KEY); } catch {}
+            return;
+        }
+        let pending = false;
+        try {
+            pending = sessionStorage.getItem(PT_STORAGE_KEY) === '1';
+            sessionStorage.removeItem(PT_STORAGE_KEY);
+        } catch {}
+        if (!pending) return;
+
+        const tiles = buildCurtainTiles();
+        const cols = window.innerWidth <= 720 ? 5 : 8;
+        const rows = window.innerWidth <= 720 ? 8 : 5;
+        curtainEl.classList.add('is-active');
+        window.gsap.set(tiles, { scale: 1.04, opacity: 1 });
+        window.gsap.to(tiles, {
+            scale: 0,
+            opacity: 0,
+            duration: 0.34,
+            ease: 'power2.inOut',
+            stagger: {
+                grid: [rows, cols],
+                from: 'center',
+                amount: 0.24
+            },
+            onComplete: clearCurtainImmediate
+        });
+    }
+
+    let isNavigating = false;
+    function navigateWithTransition(url) {
+        if (isNavigating) return;
+        if (!curtainEl || reducedMotionQuery.matches || !hasGsap) {
+            location.href = url;
+            return;
+        }
+        isNavigating = true;
+        window.__folioLenis?.stop();
+        try { sessionStorage.setItem(PT_STORAGE_KEY, '1'); } catch {}
+
+        const tiles = buildCurtainTiles();
+        const cols = window.innerWidth <= 720 ? 5 : 8;
+        const rows = window.innerWidth <= 720 ? 8 : 5;
+        curtainEl.classList.add('is-active');
+        window.gsap.killTweensOf(tiles);
+        window.gsap.set(tiles, { scale: 0, opacity: 0.9 });
+        window.gsap.to(tiles, {
+            scale: 1.04,
+            opacity: 1,
+            duration: 0.28,
+            ease: 'power2.in',
+            stagger: {
+                grid: [rows, cols],
+                from: 'edges',
+                amount: 0.2
+            },
+            onComplete: () => {
+                location.href = url;
+            }
+        });
+    }
+
+    addEventListener('pageshow', () => {
+        isNavigating = false;
+        window.__folioLenis?.start();
+        clearCurtainImmediate();
+    });
+
+    // Attach smooth page transition to internal navigation links
+    document.addEventListener('click', (e) => {
+        const anchor = e.target.closest('a[href]');
+        if (!anchor) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+
+        const rawHref = anchor.getAttribute('href') || '';
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+        let parsed;
+        try {
+            parsed = new URL(anchor.href, location.href);
+        } catch {
+            return;
+        }
+        if (parsed.origin !== location.origin) return;
+
+        // If on homepage clicking Home ("./"), smooth scroll to top instead of page reload
+        const normPath = (p) => p.replace(/index\.html$/, '');
+        if (isHomePage && normPath(parsed.pathname) === normPath(location.pathname) && (!parsed.hash || parsed.hash === '#top')) {
+            e.preventDefault();
+            setMenuOpen(false);
+            if (window.__folioLenis) {
+                window.__folioLenis.scrollTo(0, { duration: 1.0 });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            return;
+        }
+
+        e.preventDefault();
+        setMenuOpen(false);
+        navigateWithTransition(anchor.href);
+    });
+
+    runPageEnterTransition();
+
+    const heroCoverTriggerEl = q('#about');
+    const shouldShowHomeNav = () => {
+        if (!isHomePage) return true;
+        if (heroCoverTriggerEl) {
+            return heroCoverTriggerEl.getBoundingClientRect().top <= Math.round(window.innerHeight * 0.42) && window.scrollY > 40;
+        }
+        return heroLettering ? heroLettering.getBoundingClientRect().bottom <= 58 && window.scrollY > 0 : false;
+    };
+
+    // -------------------------------------------------------------------------
     // If GSAP is unavailable, keep reduced/static fallback functional
     // -------------------------------------------------------------------------
     if (!hasGsap) {
         applyReducedBand();
+        updateMidStickyTop();
         const fallbackUpdate = () => {
-            const visible = heroLettering ? heroLettering.getBoundingClientRect().bottom <= 58 && window.scrollY > 0 : false;
+            const visible = shouldShowHomeNav();
             setNavVisibility(visible, false);
             if (visible) updateActiveNav(true);
         };
         addEventListener('scroll', fallbackUpdate, { passive: true });
-        addEventListener('resize', fallbackUpdate, { passive: true });
+        addEventListener('resize', () => {
+            updateMidStickyTop();
+            fallbackUpdate();
+        }, { passive: true });
         fallbackUpdate();
         return;
     }
@@ -246,23 +441,25 @@
     mm.add('(prefers-reduced-motion: reduce)', () => {
         document.documentElement.classList.remove('js-motion');
         applyReducedBand();
+        updateMidStickyTop();
 
         const onScrollReduced = () => {
-            const visible = heroLettering
-                ? heroLettering.getBoundingClientRect().bottom <= 58 && window.scrollY > 0
-                : false;
+            const visible = shouldShowHomeNav();
             setNavVisibility(visible, false);
             if (visible) updateActiveNav(true);
         };
-        addEventListener('scroll', onScrollReduced, { passive: true });
-        addEventListener('resize', () => {
+        const onResizeReduced = () => {
             setMenuOpen(false);
+            updateMidStickyTop();
             onScrollReduced();
-        }, { passive: true });
+        };
+        addEventListener('scroll', onScrollReduced, { passive: true });
+        addEventListener('resize', onResizeReduced, { passive: true });
         onScrollReduced();
 
         return () => {
             removeEventListener('scroll', onScrollReduced);
+            removeEventListener('resize', onResizeReduced);
         };
     });
 
@@ -271,8 +468,9 @@
         const gsap = window.gsap;
         const ScrollTrigger = window.ScrollTrigger;
         document.documentElement.classList.add('js-motion');
+        updateMidStickyTop();
 
-        // 10. Lenis + GSAP Ticker + ScrollTrigger integration
+        // Lenis + GSAP Ticker + ScrollTrigger integration
         let lenis = null;
         let tickFn = null;
         if (hasLenis) {
@@ -290,28 +488,30 @@
 
         // Smooth anchor scrolling & Back to Top via Lenis
         const anchorLinks = [
-            ...navLinks,
-            q('.folio-brand'),
+            ...navLinks.filter((l) => (l.getAttribute('href') || '').startsWith('#')),
+            isHomePage ? q('.folio-brand') : null,
             q('.footer-bar a[href="#"]')
         ].filter(Boolean);
 
         const onAnchorClick = (e) => {
             const link = e.currentTarget;
-            const href = link.getAttribute('href');
-            if (!href || !href.startsWith('#')) return;
-            const target = href === '#' ? 0 : q(href);
-            if (href !== '#' && !target) return;
+            const href = link.getAttribute('href') || '';
+            if (href === './') return;
+            if (!href.startsWith('#')) return;
+            const el = href === '#' ? null : q(href);
+            if (href !== '#' && !el) return;
             e.preventDefault();
             setMenuOpen(false);
+            const targetY = href === '#' ? 0 : getScrollTargetY(el);
             if (lenis) {
-                lenis.scrollTo(target, {
-                    offset: href === '#' ? 0 : -80,
-                    duration: href === '#' ? 1.15 : 0.95
+                lenis.scrollTo(targetY, {
+                    offset: href === '#' ? 0 : -64,
+                    duration: href === '#' ? 1.05 : 0.95
                 });
             } else if (href === '#') {
                 window.scrollTo(0, 0);
             } else {
-                target.scrollIntoView();
+                window.scrollTo({ top: Math.max(0, targetY - 64), behavior: 'smooth' });
             }
             if (href !== '#') {
                 history.replaceState(null, '', href);
@@ -320,157 +520,176 @@
         anchorLinks.forEach((a) => a.addEventListener('click', onAnchorClick));
 
         // ---------------------------------------------------------------------
-        // 1. Landing Page Entrance Timeline (<= 1.3s)
+        // 1. Continuous Opening Animation: centered face -> PORTFOLIO assembly
         // ---------------------------------------------------------------------
-        const heroTopL = q('.hero-top-l');
-        const heroTopR = q('.hero-top-r');
-        const heroPortf = q('.hero-portf');
-        const heroLio = q('.hero-lio');
-        const heroFace = q('.hero-face');
-        const heroArrow = q('.hero-arrow');
-        const heroNote = q('.hero-note');
-        const socialIcons = qa('.top-social a');
+        const heroSvg = heroEl ? q('svg', heroEl) : null;
+        const heroTopL = heroEl ? q('.hero-top-l', heroEl) : null;
+        const heroTopR = heroEl ? q('.hero-top-r', heroEl) : null;
+        const heroPortf = heroEl ? q('.hero-portf', heroEl) : null;
+        const heroLio = heroEl ? q('.hero-lio', heroEl) : null;
+        const heroFace = heroEl ? q('.hero-face', heroEl) : null;
+        const heroArrow = heroEl ? q('.hero-arrow', heroEl) : null;
+        const heroNote = heroEl ? q('.hero-note', heroEl) : null;
+        const socialIcons = heroEl ? qa('.top-social a', heroEl) : [];
 
-        const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        if (isHomePage && heroSvg && heroFace) {
+            const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-        if (heroPortf && heroLio) {
-            gsap.set([heroPortf, heroLio], { y: 126 });
-            heroTl.to(
-                [heroPortf, heroLio],
-                {
-                    y: 0,
-                    duration: 0.54,
-                    stagger: 0.06,
-                    clearProps: 'transform'
-                },
-                0
-            );
-        }
+            // SVG <image x="607" y="-11" width="220" height="220"> center is (717, 99);
+            // SVG viewBox="0 0 1120 300" center is (560, 150) => delta (-157, +51)
+            if (heroPortf) gsap.set(heroPortf, { y: 128, x: -16, opacity: 0 });
+            if (heroLio) gsap.set(heroLio, { y: 128, x: 16, opacity: 0 });
+            if (heroTopL && heroTopR) gsap.set([heroTopL, heroTopR], { opacity: 0, y: 10 });
+            if (heroNote) gsap.set(heroNote, { opacity: 0, y: 8 });
+            if (socialIcons.length) gsap.set(socialIcons, { opacity: 0, y: -8 });
+            if (heroArrow) {
+                const arrowLen = heroArrow.getTotalLength();
+                gsap.set(heroArrow, { strokeDasharray: arrowLen, strokeDashoffset: arrowLen });
+            }
 
-        if (heroTopL && heroTopR) {
-            gsap.set([heroTopL, heroTopR], { opacity: 0, y: 10 });
-            heroTl.to(
-                [heroTopL, heroTopR],
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.36,
-                    stagger: 0.05,
-                    clearProps: 'transform,opacity'
-                },
-                0.04
-            );
-        }
-
-        if (heroFace) {
+            // Step 1-2: Face enters smoothly at screen center
             gsap.set(heroFace, {
+                x: -157,
+                y: 51,
+                scale: 1.02,
                 opacity: 0,
-                scale: 0.78,
-                rotation: -8,
-                transformOrigin: '50% 50%'
+                svgOrigin: '717 99'
             });
-            heroTl.to(
-                heroFace,
-                {
-                    opacity: 1,
-                    scale: 1,
-                    rotation: 0,
-                    duration: 0.54,
-                    ease: 'back.out(1.35)',
-                    clearProps: 'transform,opacity'
-                },
-                0.2
-            );
-        }
 
-        if (heroArrow) {
-            const arrowLen = heroArrow.getTotalLength();
-            gsap.set(heroArrow, {
-                strokeDasharray: arrowLen,
-                strokeDashoffset: arrowLen
-            });
-            heroTl.to(
-                heroArrow,
-                {
+            heroTl
+                .to(heroFace, {
+                    opacity: 1,
+                    scale: 1.24,
+                    duration: 0.36,
+                    ease: 'power2.out'
+                }, 0.04)
+                // Step 3: Face glides smoothly into its O slot in PORTFOLIO
+                .to(heroFace, {
+                    x: 0,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.56,
+                    ease: 'power3.inOut',
+                    clearProps: 'transform,opacity,svgOrigin'
+                }, 0.44)
+                // Step 4: PORTF and LIO assemble cleanly around the face
+                .to([heroPortf, heroLio].filter(Boolean), {
+                    x: 0,
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.52,
+                    stagger: 0.05,
+                    ease: 'power3.out',
+                    clearProps: 'transform,opacity'
+                }, 0.62);
+
+            // Step 5: Draw handwritten arrow after PORTFOLIO is assembled
+            if (heroArrow) {
+                heroTl.to(heroArrow, {
                     strokeDashoffset: 0,
-                    duration: 0.42,
+                    duration: 0.38,
                     ease: 'power2.inOut',
                     clearProps: 'strokeDasharray,strokeDashoffset'
-                },
-                0.48
-            );
-        }
+                }, 0.98);
+            }
 
-        if (heroNote) {
-            gsap.set(heroNote, { opacity: 0, y: 10 });
-            heroTl.to(
-                heroNote,
-                {
+            // Step 6: Reveal "that's me!"
+            if (heroNote) {
+                heroTl.to(heroNote, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.36,
+                    duration: 0.32,
                     ease: 'power2.out',
                     clearProps: 'transform,opacity'
-                },
-                0.68
-            );
-        }
+                }, 1.14);
+            }
 
-        if (socialIcons.length) {
-            gsap.set(socialIcons, { opacity: 0, y: -8 });
-            heroTl.to(
-                socialIcons,
-                {
+            // Step 7: Reveal Developer & Creator, 2026 and social icons
+            if (heroTopL && heroTopR) {
+                heroTl.to([heroTopL, heroTopR], {
                     opacity: 1,
                     y: 0,
                     duration: 0.34,
-                    stagger: 0.08,
-                    ease: 'power2.out',
+                    stagger: 0.04,
                     clearProps: 'transform,opacity'
-                },
-                0.58
-            );
+                }, 1.16);
+            }
+
+            if (socialIcons.length) {
+                heroTl.to(socialIcons, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.32,
+                    stagger: 0.06,
+                    clearProps: 'transform,opacity'
+                }, 1.2);
+            }
         }
 
         // ---------------------------------------------------------------------
-        // 2. About Section (diagonal clip reveal, KESHIKA. mask, desktop parallax)
+        // 2. About Full-Screen Scroll-Over & Masked Heading Reveal
         // ---------------------------------------------------------------------
         const aboutEl = q('#about');
-        const bioFigure = q('#about .figure');
-        const aboutTitle = q('#about .anim-mask-in');
+        const aboutTitle = aboutEl ? q('.anim-mask-in', aboutEl) : null;
+        const aboutHey = aboutEl ? q('.bio-hey', aboutEl) : null;
+        const aboutIdentity = aboutEl ? q('.identity', aboutEl) : null;
+
+        if (heroEl && aboutEl && hasST) {
+            gsap.to(heroEl, {
+                scale: 0.96,
+                opacity: 0.32,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: aboutEl,
+                    start: 'top bottom',
+                    end: 'top top',
+                    scrub: true,
+                    onLeave: () => { heroEl.style.visibility = 'hidden'; },
+                    onEnterBack: () => { heroEl.style.visibility = 'visible'; }
+                }
+            });
+        }
 
         if (aboutEl && hasST) {
-            if (bioFigure) {
-                gsap.fromTo(
-                    bioFigure,
-                    { clipPath: 'polygon(-25% -55%, -25% -55%, -65% 120%, -65% 120%)' },
-                    {
-                        clipPath: 'polygon(-25% -55%, 165% -55%, 125% 120%, -65% 120%)',
-                        duration: 0.85,
-                        ease: 'power3.out',
-                        clearProps: 'clipPath',
-                        scrollTrigger: {
-                            trigger: aboutEl,
-                            start: 'top 78%',
-                            once: true
-                        }
-                    }
-                );
-            }
+            if (aboutHey) gsap.set(aboutHey, { opacity: 0, y: 12 });
+            if (aboutTitle) gsap.set(aboutTitle, { yPercent: 108 });
+            if (aboutIdentity) gsap.set(aboutIdentity, { opacity: 0, y: 10 });
 
-            if (aboutTitle) {
-                gsap.from(aboutTitle, {
-                    yPercent: 105,
-                    duration: 0.68,
-                    ease: 'power3.out',
-                    clearProps: 'transform',
-                    scrollTrigger: {
-                        trigger: aboutEl,
-                        start: 'top 78%',
-                        once: true
+            ScrollTrigger.create({
+                trigger: aboutEl,
+                start: 'top 64%',
+                once: true,
+                onEnter: () => {
+                    if (aboutHey) {
+                        gsap.to(aboutHey, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.45,
+                            ease: 'power2.out',
+                            clearProps: 'transform,opacity'
+                        });
                     }
-                });
-            }
+                    if (aboutTitle) {
+                        gsap.to(aboutTitle, {
+                            yPercent: 0,
+                            duration: 0.72,
+                            delay: 0.06,
+                            ease: 'power3.out',
+                            clearProps: 'transform'
+                        });
+                    }
+                    if (aboutIdentity) {
+                        gsap.to(aboutIdentity, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.5,
+                            delay: 0.2,
+                            ease: 'power2.out',
+                            clearProps: 'transform,opacity'
+                        });
+                    }
+                }
+            });
         }
 
         // ---------------------------------------------------------------------
@@ -531,16 +750,55 @@
         }
 
         // ---------------------------------------------------------------------
-        // 4. Skills & Tools CRT Boot-Up Trigger
+        // 4. Skills & Tools Modern Laptop Entrance
         // ---------------------------------------------------------------------
         const skRoot = q('#skills [data-sk-root]');
         if (skRoot && hasST) {
-            skRoot.__skPrepBoot?.();
+            const skHead = q('.sk-head', skRoot);
+            const skKeys = qa('.sk-key', skRoot);
+            const skLaptop = q('.sk-laptop-body', skRoot);
+
+            if (skHead) gsap.set(skHead, { opacity: 0, y: 18 });
+            if (skKeys.length) gsap.set(skKeys, { opacity: 0, y: 14 });
+            if (skLaptop) gsap.set(skLaptop, { opacity: 0, y: 28, scale: 0.96 });
+
             ScrollTrigger.create({
-                trigger: q('.sk-crt', skRoot) || skRoot,
-                start: 'top 78%',
+                trigger: skRoot,
+                start: 'top 76%',
                 once: true,
-                onEnter: () => skRoot.__skBoot?.()
+                onEnter: () => {
+                    if (skHead) {
+                        gsap.to(skHead, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.5,
+                            ease: 'power3.out',
+                            clearProps: 'transform,opacity'
+                        });
+                    }
+                    if (skKeys.length) {
+                        gsap.to(skKeys, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.42,
+                            stagger: 0.045,
+                            delay: 0.08,
+                            ease: 'power2.out',
+                            clearProps: 'transform,opacity'
+                        });
+                    }
+                    if (skLaptop) {
+                        gsap.to(skLaptop, {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            duration: 0.72,
+                            delay: 0.14,
+                            ease: 'power3.out',
+                            clearProps: 'transform,opacity'
+                        });
+                    }
+                }
             });
         }
 
@@ -558,222 +816,92 @@
         }
 
         // ---------------------------------------------------------------------
-        // 6. Selected Work Polaroid Individual Entrance
+        // 6. Selected Work Scroll-Over & Composition Entrance
         // ---------------------------------------------------------------------
+        const workSection = q('#projects');
+        const workHeading = q('#projects h2');
+        const workActions = q('#projects .actions');
         const workBoard = q('.work .board');
         const cards = qa('.work .board .print');
         const cardAngles = [-10, 6, -5, 9];
-        if (workBoard && cards.length && hasST) {
-            gsap.set(cards, {
-                opacity: 0,
-                y: (i) => (i % 2 ? 28 : 20),
-                rotation: (i) => cardAngles[i] + (i % 2 ? 4 : -4)
-            });
 
-            ScrollTrigger.create({
-                trigger: workBoard,
-                start: 'top 80%',
-                once: true,
-                onEnter: () => {
-                    const untouched = cards.filter((c) => c.dataset.moved !== '1');
-                    if (!untouched.length) {
-                        gsap.set(cards, { clearProps: 'opacity,transform' });
-                        return;
-                    }
-                    gsap.to(untouched, {
-                        opacity: 1,
-                        y: 0,
-                        rotation: (i, el) => cardAngles[cards.indexOf(el)] || 0,
-                        duration: 0.62,
-                        stagger: 0.09,
-                        ease: 'power3.out',
-                        clearProps: 'opacity,transform'
-                    });
+        if (midSurfaceEl && workSection && hasST) {
+            gsap.to(midSurfaceEl, {
+                scale: 0.975,
+                opacity: 0.42,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: workSection,
+                    start: 'top bottom',
+                    end: 'top top',
+                    scrub: true
                 }
             });
         }
 
-        // ---------------------------------------------------------------------
-        // 7. Experience & Achievements
-        // ---------------------------------------------------------------------
-        const historyEl = q('#experience');
-        if (historyEl && hasST) {
-            const entries = qa('.entry', historyEl);
-            const dates = qa('.entry > span', historyEl);
-            const titles = qa('.entry h3', historyEl);
-
-            gsap.set(entries, { '--line-s': 0 });
-            gsap.set(dates, { opacity: 0, x: -12 });
-            gsap.set(titles, { clipPath: 'inset(0 100% 0 0)' });
-
-            ScrollTrigger.create({
-                trigger: historyEl,
-                start: 'top 76%',
-                once: true,
-                onEnter: () => {
-                    gsap.to(entries, {
-                        '--line-s': 1,
-                        duration: 0.65,
-                        stagger: 0.09,
-                        ease: 'power2.out'
-                    });
-                    gsap.to(dates, {
-                        opacity: 1,
-                        x: 0,
-                        duration: 0.48,
-                        stagger: 0.09,
-                        delay: 0.08,
-                        ease: 'power2.out',
-                        clearProps: 'transform,opacity'
-                    });
-                    gsap.to(titles, {
-                        clipPath: 'inset(0 0% 0 0)',
-                        duration: 0.56,
-                        stagger: 0.07,
-                        delay: 0.12,
-                        ease: 'power2.out',
-                        clearProps: 'clipPath'
-                    });
-                }
-            });
-        }
-
-        // ---------------------------------------------------------------------
-        // 8. Beyond Code
-        // ---------------------------------------------------------------------
-        const blogEl = q('#blog');
-        if (blogEl && hasST) {
-            const blogHeading = q('h3', blogEl);
-            gsap.set(blogEl, { '--line-s': 0 });
-            if (blogHeading) {
-                gsap.set(blogHeading, { clipPath: 'inset(0 100% -14% 0)' });
+        if (workSection && hasST) {
+            if (workHeading) gsap.set(workHeading, { opacity: 0, y: 24 });
+            if (workActions) gsap.set(workActions, { opacity: 0, y: 12 });
+            if (cards.length) {
+                gsap.set(cards, {
+                    opacity: 0,
+                    y: (i) => (i % 2 ? 28 : 20),
+                    rotation: (i) => cardAngles[i] + (i % 2 ? 4 : -4)
+                });
             }
+
             ScrollTrigger.create({
-                trigger: blogEl,
-                start: 'top 80%',
+                trigger: workSection,
+                start: 'top 74%',
                 once: true,
                 onEnter: () => {
-                    gsap.to(blogEl, {
-                        '--line-s': 1,
-                        duration: 0.7,
-                        ease: 'power2.out'
-                    });
-                    if (blogHeading) {
-                        gsap.to(blogHeading, {
-                            clipPath: 'inset(0 0% -14% 0)',
-                            duration: 0.78,
-                            delay: 0.12,
-                            ease: 'power2.out',
-                            clearProps: 'clipPath'
+                    if (workHeading) {
+                        gsap.to(workHeading, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.58,
+                            ease: 'power3.out',
+                            clearProps: 'transform,opacity'
                         });
                     }
-                }
-            });
-        }
-
-        // ---------------------------------------------------------------------
-        // 9. Contact (word mask reveal + tagline ink wipe + divider)
-        // ---------------------------------------------------------------------
-        const footerEl = q('#contact');
-        if (footerEl && hasST) {
-            const footerWords = qa('h2 .anim-word-in', footerEl);
-            const tagline = q('.tagline', footerEl);
-
-            gsap.set(footerEl, { '--line-s': 0 });
-            if (footerWords.length) gsap.set(footerWords, { yPercent: 108 });
-            if (tagline) gsap.set(tagline, { clipPath: 'inset(0 100% -14% 0)' });
-
-            ScrollTrigger.create({
-                trigger: footerEl,
-                start: 'top 82%',
-                once: true,
-                onEnter: () => {
-                    gsap.to(footerEl, {
-                        '--line-s': 1,
-                        duration: 0.7,
-                        ease: 'power2.out'
-                    });
-                    if (footerWords.length) {
-                        gsap.to(footerWords, {
-                            yPercent: 0,
+                    if (workActions) {
+                        gsap.to(workActions, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.46,
+                            delay: 0.1,
+                            ease: 'power2.out',
+                            clearProps: 'transform,opacity'
+                        });
+                    }
+                    if (workBoard && cards.length) {
+                        const untouched = cards.filter((c) => c.dataset.moved !== '1');
+                        if (!untouched.length) {
+                            gsap.set(cards, { clearProps: 'opacity,transform' });
+                            return;
+                        }
+                        gsap.to(untouched, {
+                            opacity: 1,
+                            y: 0,
+                            rotation: (i, el) => cardAngles[cards.indexOf(el)] || 0,
                             duration: 0.62,
                             stagger: 0.08,
-                            delay: 0.06,
+                            delay: 0.14,
                             ease: 'power3.out',
-                            clearProps: 'transform'
-                        });
-                    }
-                    if (tagline) {
-                        gsap.to(tagline, {
-                            clipPath: 'inset(0 0% -14% 0)',
-                            duration: 0.75,
-                            delay: 0.25,
-                            ease: 'power2.out',
-                            clearProps: 'clipPath'
+                            clearProps: 'opacity,transform'
                         });
                     }
                 }
             });
-        }
-
-        // ---------------------------------------------------------------------
-        // Desktop non-touch effects (About parallax & Contact magnetic email)
-        // ---------------------------------------------------------------------
-        const desktopPointer = matchMedia('(hover: hover) and (pointer: fine)');
-        let emailCleanup = null;
-
-        if (desktopPointer.matches) {
-            if (bioFigure && aboutEl && hasST) {
-                gsap.fromTo(
-                    bioFigure,
-                    { y: 18 },
-                    {
-                        y: -18,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: aboutEl,
-                            start: 'top bottom',
-                            end: 'bottom top',
-                            scrub: true
-                        }
-                    }
-                );
-            }
-
-            const emailEl = q('.contact-email');
-            if (emailEl) {
-                const qx = gsap.quickTo(emailEl, 'x', { duration: 0.35, ease: 'power3.out' });
-                const qy = gsap.quickTo(emailEl, 'y', { duration: 0.35, ease: 'power3.out' });
-                const onMove = (e) => {
-                    const r = emailEl.getBoundingClientRect();
-                    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-                    const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-                    qx(clamp(dx, -1, 1) * 7);
-                    qy(clamp(dy, -1, 1) * 5);
-                };
-                const onLeave = () => {
-                    qx(0);
-                    qy(0);
-                };
-                emailEl.addEventListener('mousemove', onMove);
-                emailEl.addEventListener('mouseleave', onLeave);
-                emailCleanup = () => {
-                    emailEl.removeEventListener('mousemove', onMove);
-                    emailEl.removeEventListener('mouseleave', onLeave);
-                    gsap.set(emailEl, { clearProps: 'transform' });
-                };
-            }
         }
 
         // ---------------------------------------------------------------------
         // 10. Navbar entrance + active-link indicator synced with ScrollTrigger
         // ---------------------------------------------------------------------
         const syncNavState = () => {
-            const visible = heroLettering
-                ? heroLettering.getBoundingClientRect().bottom <= 58 && window.scrollY > 0
-                : false;
-            setNavVisibility(visible, true);
-            if (visible) updateActiveNav(false);
+            const visible = shouldShowHomeNav();
+            setNavVisibility(visible, !isHomePage ? false : true);
+            if (visible) updateActiveNav(!isHomePage);
         };
 
         if (lenis) {
@@ -784,6 +912,7 @@
 
         const onResize = () => {
             setMenuOpen(false);
+            updateMidStickyTop();
             cacheBandMetrics();
             updateBand();
             syncNavState();
@@ -792,6 +921,7 @@
         };
 
         const onLoadOrFonts = () => {
+            updateMidStickyTop();
             cacheBandMetrics();
             updateBand();
             syncNavState();
@@ -815,7 +945,6 @@
             }
             removeEventListener('resize', onResize);
             removeEventListener('load', onLoadOrFonts);
-            emailCleanup?.();
         };
     });
 })();

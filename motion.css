@@ -1,4 +1,4 @@
-/* Smooth scrolling & GSAP orchestration support (non-invasive, scoped) */
+/* Portfolio V2 motion, layered scroll-over transitions, glass & pixelmorphism */
 
 html.lenis,
 html.lenis body {
@@ -30,26 +30,147 @@ html.lenis body {
     will-change: transform;
 }
 
-.anim-word {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-    padding-bottom: .06em;
-    margin-bottom: -.06em;
+/* V2 layered hero + full-screen scroll-over sections */
+.v2-hero {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-height: 100vh;
+    min-height: 100svh;
+    box-sizing: border-box;
+    padding-block: clamp(22px, 3vw, 48px) clamp(28px, 4vw, 56px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: #f2f0eb;
+    transform-origin: center center;
 }
 
-.anim-word-in {
-    display: inline-block;
-    will-change: transform;
+.v2-hero .top-social {
+    align-self: flex-end;
+    margin-bottom: clamp(16px, 2.4vw, 36px);
 }
 
-/* Animated resume & blog underlines matching contact-links */
-.resume a,
-.journal a {
+.v2-hero > svg {
+    overflow: visible;
+}
+
+.v2-main {
+    position: relative;
+    z-index: 2;
+}
+
+/* Full-screen dark About section sliding smoothly over Hero */
+.v2-about {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100svh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding-block: clamp(72px, 8vw, 128px);
+    background-color: #171717;
+    color: #f2f0eb;
+    border-top: 1px solid rgba(242, 240, 235, 0.1);
+    box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.28);
+}
+
+.v2-about .bio {
+    display: grid;
+    grid-template-columns: 1fr 1.04fr;
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+}
+
+.v2-about .bio-void {
+    min-height: 1px;
+    pointer-events: none;
+}
+
+.v2-about .bio-hey {
+    color: #c93b44;
+}
+
+.v2-about .identity {
+    color: #e28086;
+}
+
+.v2-about article h3 {
+    color: #f2f0eb;
+    font-size: clamp(18px, 1.5vw, 24px);
+    letter-spacing: 0.04em;
+}
+
+.v2-about article b {
+    color: #f2f0eb;
+}
+
+.v2-about .resume a {
+    color: #f2f0eb;
+}
+
+@media (max-width: 820px) {
+    .v2-about .bio {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .v2-about .bio-void {
+        display: none;
+    }
+}
+
+/* Mid surface: torn-paper portrait + Skills & Tools + LeetCode */
+.v2-work-layers {
+    position: relative;
+    z-index: 3;
+    background-color: #f2f0eb;
+}
+
+.v2-mid-surface {
+    position: sticky;
+    top: var(--mid-sticky-top, 0px);
+    z-index: 1;
+    background-color: #f2f0eb;
+    padding-top: clamp(48px, 7vw, 112px);
+    padding-bottom: clamp(48px, 6vw, 96px);
+    transform-origin: center bottom;
+}
+
+.v2-mid-surface .band-stage {
+    margin-top: 0;
+}
+
+/* Full-width Selected Work scroll-over cover */
+.v2-work {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100svh;
+    box-sizing: border-box;
+    padding-block: clamp(72px, 8vw, 128px) clamp(64px, 7vw, 110px);
+    background-color: #f2f0eb;
+    border-top: 2px solid #171717;
+    box-shadow: 0 -28px 64px rgba(23, 23, 23, 0.16);
+}
+
+.v2-work .work {
+    margin: auto;
+}
+
+.v2-footer {
+    position: relative;
+    z-index: 5;
+    background-color: #f2f0eb;
+}
+
+/* Animated resume & blog underlines */
+.resume a {
     text-decoration: none;
     background-image:
         linear-gradient(#bb1519, #bb1519),
-        linear-gradient(#771d2555, #771d2555);
+        linear-gradient(rgba(242, 240, 235, 0.35), rgba(242, 240, 235, 0.35));
     background-repeat: no-repeat;
     background-position:
         0 calc(50% + .64em),
@@ -63,32 +184,22 @@ html.lenis body {
 }
 
 .resume a:hover,
-.resume a:focus-visible,
-.journal a:hover,
-.journal a:focus-visible {
-    color: #bb1519;
+.resume a:focus-visible {
+    color: #e28086;
     background-size:
         100% 1.5px,
         100% 1px;
 }
 
-/* Subtle hover feedback on social icons */
-.top-social a svg,
-.contact-secondary a svg {
+/* Subtle hover feedback on hero social icons */
+.top-social a svg {
     transition: transform .22s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .top-social a:hover svg,
-    .top-social a:focus-visible svg,
-    .contact-secondary a:hover svg,
-    .contact-secondary a:focus-visible svg {
+    .top-social a:focus-visible svg {
         transform: translateY(-2px) scale(1.12);
-    }
-
-    .contact-email {
-        display: inline-flex;
-        will-change: transform;
     }
 }
 
@@ -105,9 +216,22 @@ html.js-motion .print.moving {
     transition: none;
 }
 
-/* Animated navbar active indicator on desktop */
+/* Restrained glassmorphic navbar refinements for 7-item V2 structure */
+.folio-nav {
+    background-color: rgba(242, 240, 235, 0.84) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(23, 23, 23, 0.16) !important;
+}
+
 .folio-links {
     position: relative;
+    gap: clamp(12px, 1.45vw, 26px) !important;
+    font-size: clamp(13.5px, 1.02vw, 15.5px);
+}
+
+.folio-links a {
+    white-space: nowrap;
 }
 
 .folio-indicator {
@@ -127,7 +251,54 @@ html.js-motion .print.moving {
     opacity: 0;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
+    .folio-row {
+        grid-template-columns: 1fr auto 44px;
+        gap: 12px;
+        min-height: 58px;
+    }
+
+    .folio-brand {
+        font-size: 19px;
+    }
+
+    .folio-toggle {
+        display: grid;
+        place-items: center;
+        width: 44px;
+    }
+
+    .folio-toggle svg {
+        width: 24px;
+    }
+
+    .folio-links {
+        display: none;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        max-height: calc(100dvh - 90px);
+        overflow: auto;
+        padding: 6px 4px 16px;
+        font-size: 16px;
+    }
+
+    .folio-nav.open .folio-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        align-items: flex-start;
+    }
+
+    .folio-links a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .folio-toggle[aria-expanded=true] path {
+        d: path("M4 4L20 20M4 20L20 4");
+    }
+
     .folio-indicator {
         display: none;
     }
@@ -147,48 +318,6 @@ html.js-motion .print.moving {
         scaleY(var(--name-s, 1));
 }
 
-/* CRT subtle static scanlines + sweep confined inside monitor glass */
-.sk-screen {
-    background-image: repeating-linear-gradient(
-        0deg,
-        rgba(255, 255, 255, .022) 0 1px,
-        transparent 1px 3px
-    );
-}
-
-.sk-scanline {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 2;
-}
-
-.sk-scanline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -28%;
-    height: 24%;
-    background: linear-gradient(
-        180deg,
-        transparent 0%,
-        rgba(242, 240, 235, .085) 50%,
-        transparent 100%
-    );
-    transform: translate3d(0, var(--scan-y, 0%), 0);
-    opacity: var(--scan-o, 0);
-}
-
-html.js-motion .sk-screen-body {
-    transition: none;
-}
-
-html.js-motion .sk-screen-body.is-swap {
-    animation: none;
-}
-
 /* LeetCode heatmap cell hover polish */
 .practice #heat i {
     transition: transform .16s ease, filter .16s ease;
@@ -201,38 +330,6 @@ html.js-motion .sk-screen-body.is-swap {
         z-index: 2;
         filter: brightness(.92);
     }
-}
-
-/* Experience & Beyond Code divider line reveal */
-html.js-motion .history .entry,
-html.js-motion .journal,
-html.js-motion footer {
-    position: relative;
-    border-top-color: transparent;
-}
-
-html.js-motion .history .entry::before,
-html.js-motion .journal::before,
-html.js-motion footer::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    background: #17171777;
-    transform: scaleX(var(--line-s, 1));
-    transform-origin: left center;
-    pointer-events: none;
-}
-
-html.js-motion .history .entry::before {
-    height: 1px;
-}
-
-html.js-motion .journal::before,
-html.js-motion footer::before {
-    height: 2px;
-    background: #171717;
 }
 
 /* Modal backdrop transition & overscroll containment */
@@ -248,17 +345,61 @@ html.js-motion footer::before {
     opacity: 0;
 }
 
+/* Pixelmorphic page transition curtain (square tile grid in black, cream & maroon) */
+.px-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.px-curtain.is-active {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.px-curtain .px-tile {
+    width: 100%;
+    height: 100%;
+    background-color: #171717;
+    transform: scale(0);
+    will-change: transform, opacity;
+}
+
+.px-curtain .px-tile.is-maroon {
+    background-color: #771d25;
+}
+
+.px-curtain .px-tile.is-soft {
+    background-color: #211f1d;
+}
+
+@media (max-width: 720px) {
+    .px-curtain {
+        grid-template-columns: repeat(5, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .v2-hero,
+    .v2-mid-surface {
+        position: relative;
+        top: auto;
+    }
+
     .resume a,
-    .journal a,
     .top-social a svg,
-    .contact-secondary a svg,
     .practice #heat i,
     .work dialog::backdrop {
         transition: none;
     }
 
-    .sk-scanline {
+    .px-curtain {
         display: none;
     }
 }

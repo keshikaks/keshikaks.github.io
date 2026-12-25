@@ -1,0 +1,182 @@
+/* Dedicated Experience & Achievements page — clean extensible folder structure */
+
+.exp-page {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: clamp(112px, 12vw, 156px) 0 clamp(64px, 8vw, 112px);
+    display: flex;
+    flex-direction: column;
+}
+
+.exp-header {
+    padding: 0 0 clamp(24px, 3vw, 40px);
+    border-bottom: 2px solid #171717;
+}
+
+.exp-kicker {
+    display: block;
+    margin-bottom: 0.35em;
+    color: #771d25;
+    font: clamp(22px, 2vw, 30px)/1.1 Caveat, cursive;
+}
+
+.exp-header h1 {
+    font-size: clamp(32px, 5vw, 78px);
+    line-height: 0.96;
+}
+
+.exp-folders {
+    margin-top: clamp(24px, 3.2vw, 44px);
+    flex: 1 0 auto;
+}
+
+.exp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+.exp-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border: 1.5px solid rgba(23, 23, 23, 0.25);
+    border-radius: 4px;
+    background-color: rgba(255, 253, 245, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: clamp(13px, 1vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.exp-tab-sq {
+    width: 8px;
+    height: 8px;
+    background-color: #171717;
+    opacity: 0.32;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.exp-tab:hover,
+.exp-tab:focus-visible {
+    border-color: #771d25;
+}
+
+.exp-tab.is-active {
+    background-color: #171717;
+    border-color: #171717;
+    color: #f2f0eb;
+}
+
+.exp-tab.is-active .exp-tab-sq {
+    background-color: #bb1519;
+    opacity: 1;
+}
+
+.exp-folder {
+    border-top: 1px solid rgba(23, 23, 23, 0.25);
+    padding-top: clamp(20px, 2.6vw, 34px);
+}
+
+.exp-folder[hidden] {
+    display: none;
+}
+
+.exp-folder-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: clamp(18px, 2.4vw, 30px);
+}
+
+.exp-folder-head h2 {
+    font-size: clamp(24px, 2.6vw, 42px);
+}
+
+.exp-folder-index {
+    color: #771d25;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.exp-entry {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    gap: 5%;
+    border-top: 1px solid #17171744;
+    padding: clamp(20px, 2.4vw, 30px) 0;
+}
+
+.exp-meta {
+    color: #771d25;
+    font-size: clamp(13px, 1vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding-top: 0.35em;
+}
+
+.exp-entry h3 {
+    font-size: clamp(22px, 2vw, 34px);
+    letter-spacing: -0.045em;
+}
+
+.exp-entry b {
+    display: inline-block;
+    margin-top: 0.35em;
+    font-weight: 700;
+}
+
+.exp-entry p {
+    margin-top: 0.5em;
+    max-width: 58ch;
+    line-height: 1.55;
+}
+
+.exp-foot {
+    margin-top: clamp(44px, 6vw, 84px);
+    padding-top: 24px;
+    border-top: 1px solid rgba(23, 23, 23, 0.25);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.exp-foot a {
+    font-weight: 700;
+    text-decoration: none;
+    color: #171717;
+}
+
+.exp-foot a:hover,
+.exp-foot a:focus-visible {
+    color: #771d25;
+}
+
+@media (max-width: 720px) {
+    .exp-entry {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .exp-meta {
+        padding-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .exp-tab,
+    .exp-tab-sq {
+        transition: none;
+    }
+}
