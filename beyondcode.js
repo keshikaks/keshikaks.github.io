@@ -1,6 +1,6 @@
 (() => {
     // External writing portfolio URL — update here if the publication URL changes
-    const WRITING_PORTFOLIO_URL = 'https://kesh0608.blogspot.com/';
+    const WRITING_PORTFOLIO_URL = 'https://keshikaks.github.io/herthoughtsbykesh/';
 
     const stage = document.querySelector('[data-book-stage]');
     if (!stage) return;

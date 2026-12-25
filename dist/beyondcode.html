@@ -37,7 +37,24 @@ body {
     margin: 0;
     color: #171717;
     background-color: #f2f0eb;
+    background-image:
+        linear-gradient(#514c4217 1px, transparent 1px),
+        linear-gradient(90deg, #514c4217 1px, transparent 1px);
+    background-size:
+        clamp(20px, 2.8vw, 45px)
+        clamp(20px, 2.8vw, 45px);
     font: clamp(16px, 1.24vw, 20px)/1.37 Instrument, sans-serif;
+}
+
+body:after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: url(grain.svg);
+    opacity: .115;
+    mix-blend-mode: multiply;
+    z-index: 3;
 }
 
 .wrap {
@@ -197,7 +214,7 @@ button:focus-visible {
 
                     <!-- Maroon bookmark ribbon -->
                     <a class="bc-bookmark"
-                       href="https://kesh0608.blogspot.com/"
+                       href="https://keshikaks.github.io/herthoughtsbykesh/"
                        target="_blank"
                        rel="noopener noreferrer"
                        data-writing-link>

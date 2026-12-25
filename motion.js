@@ -109,10 +109,27 @@
         return hash.startsWith('#') && hash.length > 1 ? q(hash) : null;
     });
 
-    function updateMidStickyTop() {}
+    const workLayersEl = q('.v2-work-layers');
+    const midSurfaceEl = q('.v2-mid-surface');
+
+    function updateMidStickyTop() {
+        if (!midSurfaceEl) return;
+        const topVal = Math.min(0, Math.round(window.innerHeight - midSurfaceEl.offsetHeight));
+        midSurfaceEl.style.setProperty('--mid-sticky-top', topVal + 'px');
+    }
+
+    function updateHeroGridOffset() {
+        if (!band) return;
+        band.style.setProperty('--grid-y', (-band.offsetTop).toFixed(2) + 'px');
+    }
 
     function getScrollTargetY(el) {
         if (!el || el === heroEl) return 0;
+        if (workLayersEl && midSurfaceEl && midSurfaceEl.contains(el)) {
+            const layersTop = workLayersEl.getBoundingClientRect().top + window.scrollY;
+            const relTop = el.getBoundingClientRect().top - midSurfaceEl.getBoundingClientRect().top;
+            return Math.max(0, Math.round(layersTop + relTop));
+        }
         return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
     }
 
@@ -391,13 +408,10 @@
     const aboutSectionEl = q('#about');
     const shouldShowHomeNav = () => {
         if (!isHomePage) return true;
-        if (heroWordmark) {
-            return heroWordmark.getBoundingClientRect().bottom <= 70 && window.scrollY > 40;
-        }
         if (aboutSectionEl) {
-            return aboutSectionEl.getBoundingClientRect().top <= 160 && window.scrollY > 40;
+            return aboutSectionEl.getBoundingClientRect().top <= Math.round(window.innerHeight * 0.42) && window.scrollY > 40;
         }
-        return false;
+        return heroWordmark ? heroWordmark.getBoundingClientRect().bottom <= 70 && window.scrollY > 40 : false;
     };
 
     // -------------------------------------------------------------------------
@@ -604,14 +618,32 @@
             }
         }
 
+        updateHeroGridOffset();
+
         // ---------------------------------------------------------------------
-        // 2. About Section (natural vertical scroll, left face + masked heading)
+        // 2. About Full-Screen Scroll-Over & Masked Heading + Face Entrance
         // ---------------------------------------------------------------------
         const aboutEl = q('#about');
         const aboutFace = aboutEl ? q('.bio-face', aboutEl) : null;
         const aboutTitle = aboutEl ? q('.anim-mask-in', aboutEl) : null;
         const aboutHey = aboutEl ? q('.bio-hey', aboutEl) : null;
         const aboutIdentity = aboutEl ? q('.identity', aboutEl) : null;
+
+        if (heroEl && aboutEl && hasST) {
+            gsap.to(heroEl, {
+                scale: 0.96,
+                opacity: 0.34,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: aboutEl,
+                    start: 'top bottom',
+                    end: 'top top',
+                    scrub: true,
+                    onLeave: () => { heroEl.style.visibility = 'hidden'; },
+                    onEnterBack: () => { heroEl.style.visibility = 'visible'; }
+                }
+            });
+        }
 
         if (aboutEl && hasST) {
             if (aboutFace) gsap.set(aboutFace, { opacity: 0, y: 20, scale: 0.96 });
@@ -621,7 +653,7 @@
 
             ScrollTrigger.create({
                 trigger: aboutEl,
-                start: 'top 76%',
+                start: 'top 66%',
                 once: true,
                 onEnter: () => {
                     if (aboutFace) {
@@ -743,21 +775,18 @@
         const cards = qa('.work .board .print');
         const cardAngles = [-10, 6, -5, 9];
 
-        if (workSection && hasST) {
-            gsap.fromTo(
-                workSection,
-                { y: 36 },
-                {
-                    y: 0,
-                    ease: 'none',
-                    scrollTrigger: {
-                        trigger: workSection,
-                        start: 'top bottom',
-                        end: 'top 55%',
-                        scrub: true
-                    }
+        if (midSurfaceEl && workSection && hasST) {
+            gsap.to(midSurfaceEl, {
+                scale: 0.97,
+                opacity: 0.36,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: workSection,
+                    start: 'top bottom',
+                    end: 'top top',
+                    scrub: true
                 }
-            );
+            });
         }
 
         if (workSection && hasST) {
@@ -831,14 +860,32 @@
             addEventListener('scroll', syncNavState, { passive: true });
         }
 
+        // Watch midSurfaceEl height so asynchronous LeetCode stats & heatmap update sticky offset
+        let midResizeObserver = null;
+        let midRefreshRaf = 0;
+        if (midSurfaceEl && typeof ResizeObserver !== 'undefined') {
+            midResizeObserver = new ResizeObserver(() => {
+                if (midRefreshRaf) cancelAnimationFrame(midRefreshRaf);
+                midRefreshRaf = requestAnimationFrame(() => {
+                    updateMidStickyTop();
+                    if (hasST) ScrollTrigger.refresh();
+                });
+            });
+            midResizeObserver.observe(midSurfaceEl);
+        }
+
         const onResize = () => {
             setMenuOpen(false);
+            updateHeroGridOffset();
+            updateMidStickyTop();
             syncNavState();
             if (navShown) moveIndicator(Math.max(0, activeNavIndex), true);
             if (hasST) ScrollTrigger.refresh();
         };
 
         const onLoadOrFonts = () => {
+            updateHeroGridOffset();
+            updateMidStickyTop();
             syncNavState();
             if (hasST) ScrollTrigger.refresh();
         };
@@ -850,6 +897,8 @@
 
         return () => {
             document.documentElement.classList.remove('js-motion');
+            if (midRefreshRaf) cancelAnimationFrame(midRefreshRaf);
+            midResizeObserver?.disconnect();
             anchorLinks.forEach((a) => a.removeEventListener('click', onAnchorClick));
             if (tickFn) gsap.ticker.remove(tickFn);
             if (lenis) {

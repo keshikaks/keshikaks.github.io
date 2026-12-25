@@ -96,7 +96,7 @@ dialog a{margin-top:1em;font-weight:bold}
 .journal h3{font:clamp(32px,3.4vw,58px)/1 Caveat;color:#771d25;letter-spacing:0}
 .journal{border-top:2px solid}
 body:has(dialog[open]){overflow:hidden}
-dialog{width:min(70vw,1180px);aspect-ratio:16/9;max-height:88dvh;height:auto;overflow:auto;padding:clamp(30px,3.2vw,56px);text-align:left;transform:rotate(-.6deg);background:#f8f5eb;box-shadow:0 12px 44px #0004;font-size:clamp(15px,1.1vw,19px);line-height:1.45}
+dialog{width:min(70vw,1180px);aspect-ratio:16/9;max-height:88dvh;height:auto;overflow:auto;padding:clamp(30px,3.2vw,56px);text-align:left;transform:rotate(-.6deg);background:#f8f5eb url(grain.svg);background-blend-mode:soft-light;box-shadow:0 12px 44px #0004;font-size:clamp(15px,1.1vw,19px);line-height:1.45}
 dialog[open]{display:flex;flex-direction:column}
 dialog .story{display:grid;grid-template-columns:40% 54%;gap:6%;margin-top:.7em}
 dialog h3{margin:.42em 0;font-size:clamp(34px,3.8vw,66px);overflow-wrap:anywhere}
