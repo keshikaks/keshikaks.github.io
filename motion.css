@@ -229,6 +229,7 @@ html.lenis body {
 /* Self-contained About portrait illustration (etched cream trace for dark surface) */
 .v2-about .bio-face {
     margin: 0;
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -236,7 +237,7 @@ html.lenis body {
 
 .v2-about .bio-face img {
     display: block;
-    width: clamp(200px, 22vw, 300px);
+    width: clamp(320px, 36vw, 495px);
     max-width: 100%;
     height: auto;
     filter:
@@ -273,7 +274,7 @@ html.lenis body {
     }
 
     .v2-about .bio-face img {
-        width: min(195px, 52vw);
+        width: min(312px, 76vw);
     }
 }
 
